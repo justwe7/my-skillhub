@@ -1,0 +1,694 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Skills Registry</title>
+  <style>
+    :root {
+      --primary: #cc785c;
+      --primary-active: #a9583e;
+      --ink: #141413;
+      --body: #3d3d3a;
+      --muted: #6c6a64;
+      --muted-soft: #8e8b82;
+      --hairline: #e6dfd8;
+      --canvas: #faf9f5;
+      --surface-soft: #f5f0e8;
+      --surface-card: #efe9de;
+      --surface-dark: #181715;
+      --surface-dark-elevated: #252320;
+      --on-dark: #faf9f5;
+      --on-dark-soft: #a09d96;
+      --success: #5db872;
+      --warning: #d4a017;
+      --error: #c64545;
+      --radius: 8px;
+      --display: "Tiempos Headline", "Cormorant Garamond", "EB Garamond", Georgia, serif;
+      --sans: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      color: var(--ink);
+      background: var(--canvas);
+      font-family: var(--sans);
+      line-height: 1.55;
+    }
+
+    button, input, select {
+      font: inherit;
+    }
+
+    button {
+      border: 0;
+      border-radius: var(--radius);
+      cursor: pointer;
+    }
+
+    .shell {
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: minmax(280px, 360px) 1fr;
+    }
+
+    aside {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      padding: 28px;
+      background: var(--surface-dark);
+      color: var(--on-dark);
+      overflow: auto;
+    }
+
+    main {
+      padding: 32px;
+      min-width: 0;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 36px;
+    }
+
+    .mark {
+      width: 22px;
+      height: 22px;
+      display: grid;
+      place-items: center;
+      color: var(--on-dark);
+    }
+
+    .mark::before {
+      content: "*";
+      font-size: 34px;
+      line-height: 1;
+      font-family: Georgia, serif;
+      font-weight: 700;
+    }
+
+    h1 {
+      margin: 0;
+      font-family: var(--display);
+      font-size: 42px;
+      font-weight: 400;
+      line-height: 1.08;
+      letter-spacing: -0.02em;
+    }
+
+    .subtitle {
+      color: var(--on-dark-soft);
+      margin: 12px 0 28px;
+      font-size: 14px;
+    }
+
+    .controls {
+      display: grid;
+      gap: 14px;
+    }
+
+    .field {
+      display: grid;
+      gap: 7px;
+    }
+
+    label {
+      color: var(--on-dark-soft);
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+    }
+
+    input, select {
+      width: 100%;
+      height: 42px;
+      border: 1px solid rgba(250,249,245,.12);
+      border-radius: var(--radius);
+      color: var(--on-dark);
+      background: var(--surface-dark-elevated);
+      padding: 0 12px;
+      outline: none;
+    }
+
+    input:focus, select:focus {
+      border-color: var(--primary);
+    }
+
+    .target-group {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 8px;
+    }
+
+    .target {
+      height: 38px;
+      color: var(--on-dark);
+      background: var(--surface-dark-elevated);
+      border: 1px solid rgba(250,249,245,.12);
+    }
+
+    .target.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 24px;
+    }
+
+    .stat {
+      padding: 14px;
+      border-radius: 8px;
+      background: var(--surface-dark-elevated);
+    }
+
+    .stat strong {
+      display: block;
+      font-size: 24px;
+      line-height: 1;
+      margin-bottom: 6px;
+    }
+
+    .stat span {
+      color: var(--on-dark-soft);
+      font-size: 12px;
+    }
+
+    .notice {
+      margin-top: 20px;
+      padding: 14px;
+      border-radius: 8px;
+      background: rgba(204,120,92,.14);
+      color: var(--on-dark);
+      font-size: 13px;
+    }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      gap: 18px;
+      align-items: flex-start;
+      margin-bottom: 24px;
+    }
+
+    .topbar h2 {
+      margin: 0;
+      font-family: var(--display);
+      font-size: 34px;
+      font-weight: 400;
+      letter-spacing: -0.02em;
+      line-height: 1.1;
+    }
+
+    .repo {
+      max-width: 560px;
+      color: var(--muted);
+      font-family: var(--mono);
+      font-size: 13px;
+      overflow-wrap: anywhere;
+      text-align: right;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(340px, 440px);
+      gap: 24px;
+      align-items: start;
+    }
+
+    .list {
+      display: grid;
+      gap: 12px;
+    }
+
+    .card {
+      text-align: left;
+      width: 100%;
+      padding: 18px;
+      border-radius: 8px;
+      background: var(--surface-card);
+      color: var(--ink);
+      border: 1px solid transparent;
+    }
+
+    .card:hover,
+    .card.active {
+      border-color: var(--primary);
+    }
+
+    .card-head {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      align-items: flex-start;
+    }
+
+    .name {
+      font-size: 18px;
+      font-weight: 600;
+      overflow-wrap: anywhere;
+    }
+
+    .badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      justify-content: flex-end;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      height: 24px;
+      padding: 0 9px;
+      border-radius: 999px;
+      color: var(--body);
+      background: var(--canvas);
+      font-size: 12px;
+      white-space: nowrap;
+    }
+
+    .badge.source {
+      color: #fff;
+      background: var(--primary);
+    }
+
+    .desc {
+      margin: 10px 0 0;
+      color: var(--body);
+      font-size: 14px;
+    }
+
+    .detail {
+      position: sticky;
+      top: 24px;
+      padding: 22px;
+      border-radius: 12px;
+      background: var(--surface-dark);
+      color: var(--on-dark);
+      min-width: 0;
+    }
+
+    .detail h3 {
+      margin: 0 0 8px;
+      font-size: 22px;
+      font-weight: 500;
+      overflow-wrap: anywhere;
+    }
+
+    .detail p {
+      color: var(--on-dark-soft);
+      margin: 0 0 18px;
+      font-size: 14px;
+    }
+
+    .path {
+      display: block;
+      margin: 12px 0;
+      padding: 12px;
+      border-radius: 8px;
+      background: var(--surface-dark-elevated);
+      color: var(--on-dark);
+      font-family: var(--mono);
+      font-size: 12px;
+      overflow-wrap: anywhere;
+    }
+
+    .actions {
+      display: grid;
+      gap: 10px;
+      margin: 18px 0;
+    }
+
+    .primary {
+      height: 42px;
+      background: var(--primary);
+      color: #fff;
+      font-weight: 600;
+    }
+
+    .primary:hover {
+      background: var(--primary-active);
+    }
+
+    .secondary {
+      height: 42px;
+      background: var(--surface-dark-elevated);
+      color: var(--on-dark);
+    }
+
+    pre {
+      margin: 0;
+      max-height: 260px;
+      overflow: auto;
+      padding: 14px;
+      border-radius: 8px;
+      background: #10100f;
+      color: var(--on-dark);
+      font-family: var(--mono);
+      font-size: 12px;
+      line-height: 1.55;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+
+    .empty {
+      padding: 32px;
+      border: 1px solid var(--hairline);
+      border-radius: 12px;
+      color: var(--muted);
+      background: var(--surface-soft);
+    }
+
+    .toast {
+      position: fixed;
+      right: 24px;
+      bottom: 24px;
+      padding: 12px 14px;
+      border-radius: 8px;
+      background: var(--surface-dark);
+      color: var(--on-dark);
+      opacity: 0;
+      transform: translateY(8px);
+      transition: .18s ease;
+      pointer-events: none;
+      font-size: 14px;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    @media (max-width: 980px) {
+      .shell {
+        grid-template-columns: 1fr;
+      }
+
+      aside {
+        position: relative;
+        height: auto;
+      }
+
+      .layout {
+        grid-template-columns: 1fr;
+      }
+
+      .detail {
+        position: relative;
+        top: auto;
+      }
+
+      .topbar {
+        display: grid;
+      }
+
+      .repo {
+        text-align: left;
+      }
+    }
+
+    @media (max-width: 560px) {
+      main, aside {
+        padding: 20px;
+      }
+
+      h1 {
+        font-size: 34px;
+      }
+
+      .target-group {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <aside>
+      <div class="brand">
+        <div class="mark" aria-hidden="true"></div>
+        <strong>Skills Registry</strong>
+      </div>
+      <h1>本地 Skill 启用台</h1>
+      <p class="subtitle">搜索集中仓库里的 Skill，复制给 Agent 的安装提示词，或复制可在项目根目录执行的软链命令。</p>
+
+      <div class="controls">
+        <div class="field">
+          <label for="query">搜索</label>
+          <input id="query" type="search" placeholder="名称、描述、标签">
+        </div>
+        <div class="field">
+          <label for="source">来源</label>
+          <select id="source">
+            <option value="all">全部来源</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>安装目标</label>
+          <div class="target-group" role="group" aria-label="安装目标">
+            <button class="target active" data-target="both">共存</button>
+            <button class="target" data-target="codex">Codex</button>
+            <button class="target" data-target="claude">Claude</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="stats">
+        <div class="stat"><strong id="total">0</strong><span>已索引</span></div>
+        <div class="stat"><strong id="visible">0</strong><span>当前结果</span></div>
+      </div>
+      <div id="loadNotice" class="notice" hidden></div>
+    </aside>
+
+    <main>
+      <div class="topbar">
+        <div>
+          <h2>选择一个 Skill</h2>
+        </div>
+        <div id="repo" class="repo"></div>
+      </div>
+
+      <div class="layout">
+        <section id="list" class="list" aria-label="Skill 列表"></section>
+        <section id="detail" class="detail" aria-label="Skill 详情"></section>
+      </div>
+    </main>
+  </div>
+
+  <div id="toast" class="toast">已复制</div>
+
+  <script>
+    const state = {
+      registry: null,
+      skills: [],
+      filtered: [],
+      selected: null,
+      query: "",
+      source: "all",
+      target: "both"
+    };
+
+    const els = {
+      query: document.querySelector("#query"),
+      source: document.querySelector("#source"),
+      list: document.querySelector("#list"),
+      detail: document.querySelector("#detail"),
+      total: document.querySelector("#total"),
+      visible: document.querySelector("#visible"),
+      repo: document.querySelector("#repo"),
+      notice: document.querySelector("#loadNotice"),
+      toast: document.querySelector("#toast")
+    };
+
+    function absolute(source) {
+      const repo = state.registry.repository.replace(/\/$/, "");
+      return `${repo}/${source}`;
+    }
+
+    function targetKeys() {
+      return state.target === "both" ? ["codex", "claude"] : [state.target];
+    }
+
+    function commandFor(skill) {
+      return targetKeys().map((key) => {
+        const target = skill.targets[key];
+        return [
+          `mkdir -p ${target.link.split("/").slice(0, -1).join("/")}`,
+          `ln -sfn "${absolute(target.source)}" "${target.link}"`
+        ].join("\n");
+      }).join("\n\n");
+    }
+
+    function promptFor(skill) {
+      const labels = targetKeys().map((key) => state.registry.installTargets[key].label).join(" 和 ");
+      const lines = targetKeys().map((key) => {
+        const target = skill.targets[key];
+        return `- ${state.registry.installTargets[key].label}: 将 ${absolute(target.source)} 软链接到当前项目的 ${target.link}`;
+      }).join("\n");
+      return `请在当前项目启用 Skill \`${skill.name}\`，目标是 ${labels}。\n\n要求：\n${lines}\n\n只创建必要目录和软链接；如果目标路径已经存在且不是软链接，请先说明冲突，不要删除真实目录。\n\n创建完成后请验证是否可行：检查目标路径存在、目标路径是软链接、软链接指向上面的源目录，并确认通过目标路径可以读取到 SKILL.md。最后简要报告验证结果。`;
+    }
+
+    function copy(text) {
+      navigator.clipboard.writeText(text).then(() => {
+        els.toast.classList.add("show");
+        window.setTimeout(() => els.toast.classList.remove("show"), 1200);
+      });
+    }
+
+    function filter() {
+      const q = state.query.trim().toLowerCase();
+      state.filtered = state.skills.filter((skill) => {
+        const sourceOk = state.source === "all" || skill.sourceKind === state.source;
+        const haystack = [
+          skill.name,
+          skill.description,
+          skill.sourceKind,
+          skill.sourcePackage,
+          skill.module,
+          ...(skill.tags || [])
+        ].filter(Boolean).join(" ").toLowerCase();
+        return sourceOk && (!q || haystack.includes(q));
+      });
+      if (!state.filtered.includes(state.selected)) {
+        state.selected = state.filtered[0] || null;
+      }
+      render();
+    }
+
+    function renderSources() {
+      const kinds = [...new Set(state.skills.map((skill) => skill.sourceKind))].sort();
+      for (const kind of kinds) {
+        const option = document.createElement("option");
+        option.value = kind;
+        option.textContent = kind;
+        els.source.append(option);
+      }
+    }
+
+    function renderList() {
+      els.list.innerHTML = "";
+      if (!state.filtered.length) {
+        const empty = document.createElement("div");
+        empty.className = "empty";
+        empty.textContent = "没有匹配的 Skill。";
+        els.list.append(empty);
+        return;
+      }
+      for (const skill of state.filtered) {
+        const card = document.createElement("button");
+        card.className = `card${skill === state.selected ? " active" : ""}`;
+        card.type = "button";
+        card.innerHTML = `
+          <div class="card-head">
+            <div class="name"></div>
+            <div class="badges"></div>
+          </div>
+          <p class="desc"></p>
+        `;
+        card.querySelector(".name").textContent = skill.name;
+        card.querySelector(".desc").textContent = skill.description || "无描述";
+        const badges = card.querySelector(".badges");
+        const source = document.createElement("span");
+        source.className = "badge source";
+        source.textContent = skill.sourceKind;
+        badges.append(source);
+        for (const tag of (skill.tags || []).slice(0, 3)) {
+          const badge = document.createElement("span");
+          badge.className = "badge";
+          badge.textContent = tag;
+          badges.append(badge);
+        }
+        card.addEventListener("click", () => {
+          state.selected = skill;
+          render();
+        });
+        els.list.append(card);
+      }
+    }
+
+    function renderDetail() {
+      const skill = state.selected;
+      if (!skill) {
+        els.detail.innerHTML = `<h3>未选择</h3><p>从左侧列表选择一个 Skill。</p>`;
+        return;
+      }
+      const command = commandFor(skill);
+      const prompt = promptFor(skill);
+      els.detail.innerHTML = `
+        <h3></h3>
+        <p></p>
+        <code class="path"></code>
+        <div class="actions">
+          <button class="primary" data-copy="prompt">复制安装提示词</button>
+          <button class="secondary" data-copy="command">复制软链命令</button>
+        </div>
+        <pre></pre>
+      `;
+      els.detail.querySelector("h3").textContent = skill.name;
+      els.detail.querySelector("p").textContent = skill.description || "无描述";
+      els.detail.querySelector(".path").textContent = skill.skillFile;
+      els.detail.querySelector("pre").textContent = command;
+      els.detail.querySelector('[data-copy="prompt"]').addEventListener("click", () => copy(prompt));
+      els.detail.querySelector('[data-copy="command"]').addEventListener("click", () => copy(command));
+    }
+
+    function render() {
+      els.total.textContent = state.skills.length;
+      els.visible.textContent = state.filtered.length;
+      renderList();
+      renderDetail();
+    }
+
+    async function init() {
+      try {
+        const response = await fetch("./registry.json", { cache: "no-store" });
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        state.registry = await response.json();
+        state.skills = (state.registry.skills || []).filter((skill) => skill.available);
+        state.filtered = state.skills;
+        state.selected = state.skills[0] || null;
+        els.repo.textContent = state.registry.repository;
+        renderSources();
+        render();
+      } catch (error) {
+        els.notice.hidden = false;
+        els.notice.textContent = "无法读取 registry.json。请在仓库根目录运行 python3 -m http.server 8765 后访问 http://localhost:8765/index.html。";
+        els.detail.innerHTML = `<h3>加载失败</h3><p>${error.message}</p>`;
+      }
+    }
+
+    els.query.addEventListener("input", (event) => {
+      state.query = event.target.value;
+      filter();
+    });
+
+    els.source.addEventListener("change", (event) => {
+      state.source = event.target.value;
+      filter();
+    });
+
+    document.querySelectorAll(".target").forEach((button) => {
+      button.addEventListener("click", () => {
+        document.querySelectorAll(".target").forEach((item) => item.classList.remove("active"));
+        button.classList.add("active");
+        state.target = button.dataset.target;
+        renderDetail();
+      });
+    });
+
+    init();
+  </script>
+</body>
+</html>

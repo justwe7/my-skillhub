@@ -1,0 +1,77 @@
+{
+  "schemaVersion": 1,
+  "generatedAt": "2026-07-09T13:05:00+08:00",
+  "repository": "/Users/debugger/bugcave/github/skills",
+  "scope": {
+    "mode": "personal-skills",
+    "included": [
+      "fork/*/SKILL.md",
+      "mine/*/SKILL.md"
+    ],
+    "ignoredForNow": [
+      "upstream/",
+      "npx/"
+    ],
+    "note": "This version only indexes personally maintained single-skill directories. npx-generated skill groups are intentionally ignored."
+  },
+  "summary": {
+    "total": 1,
+    "available": 1,
+    "bySource": {
+      "fork": 1
+    }
+  },
+  "installTargets": {
+    "codex": {
+      "directory": ".codex/skills",
+      "label": "Codex"
+    },
+    "claude": {
+      "directory": ".claude/skills",
+      "label": "Claude Code"
+    }
+  },
+  "fields": {
+    "id": "稳定唯一标识，通常等于 Skill 名称。",
+    "name": "启用后的 Skill 目录名。",
+    "description": "给人和 Agent 阅读的使用场景描述。",
+    "sourceKind": "来源类型；当前版本通常是 fork 或 mine。",
+    "sourcePackage": "本地 Skill 目录名或维护中的 fork 名称。",
+    "provider": "原始提供方或本地维护方。",
+    "module": "可选分组；个人单个 Skill 通常为 null。",
+    "path": "本仓库内的 Skill 源目录。",
+    "skillFile": "本仓库内的 SKILL.md 路径。",
+    "available": "skillFile 是否存在，是否可创建软链接。",
+    "targets": "不同 Agent 的源路径和项目内目标软链路径。",
+    "tags": "页面搜索和筛选使用的标签。"
+  },
+  "skills": [
+    {
+      "id": "article-metaphor-illustrator",
+      "name": "article-metaphor-illustrator",
+      "description": "为文章规划并生成可读性强的极简强线条手绘配图。先建立文章地图，识别段落适合流程图、架构图、对比图、关系图、结构图还是概念插图，再通过构思卡组织单一命题、原文指纹、信息单位、阅读顺序和固定橙白圆猫角色。构思通过可读性测试后默认直接生成。用户说配图、手绘配图、给文章配图、文章插图、技术文章插图、流程图、架构图、关系图或 illustrate my article 时使用。",
+      "sourceKind": "fork",
+      "sourcePackage": "article-metaphor-illustrator",
+      "provider": "local",
+      "module": null,
+      "path": "fork/article-metaphor-illustrator",
+      "skillFile": "fork/article-metaphor-illustrator/SKILL.md",
+      "available": true,
+      "targets": {
+        "codex": {
+          "source": "fork/article-metaphor-illustrator",
+          "link": ".codex/skills/article-metaphor-illustrator"
+        },
+        "claude": {
+          "source": "fork/article-metaphor-illustrator",
+          "link": ".claude/skills/article-metaphor-illustrator"
+        }
+      },
+      "tags": [
+        "illustration",
+        "writing",
+        "image-generation"
+      ]
+    }
+  ]
+}
