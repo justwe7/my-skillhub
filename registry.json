@@ -1,49 +1,85 @@
 {
-  "schemaVersion": 1,
-  "generatedAt": "2026-07-09T13:05:00+08:00",
+  "schemaVersion": 2,
+  "generatedAt": "2026-07-09T14:20:00+08:00",
   "repository": "/Users/debugger/bugcave/github/skills",
   "scope": {
-    "mode": "personal-skills",
-    "included": [
-      "fork/*/SKILL.md",
-      "mine/*/SKILL.md"
-    ],
-    "ignoredForNow": [
-      "upstream/",
-      "npx/"
-    ],
-    "note": "This version only indexes personally maintained single-skill directories. npx-generated skill groups are intentionally ignored."
+    "skills": {
+      "mode": "personal-skills",
+      "included": [
+        "fork/*/SKILL.md",
+        "mine/*/SKILL.md"
+      ],
+      "ignoredForNow": [
+        "upstream/",
+        "npx/"
+      ],
+      "note": "当前版本只索引个人维护的单个 Skill。npx 生成的 Skill 组暂时忽略。"
+    },
+    "profiles": {
+      "mode": "project-agent-profiles",
+      "included": [
+        "profiles/*/profile.json"
+      ],
+      "note": "项目级 Agent 文案默认复制初始化，也可以选择整文件软链或本地引用。"
+    }
   },
   "summary": {
-    "total": 1,
-    "available": 1,
-    "bySource": {
-      "fork": 1
+    "skills": {
+      "total": 2,
+      "available": 2,
+      "bySource": {
+        "fork": 1,
+        "mine": 1
+      }
+    },
+    "profiles": {
+      "total": 3,
+      "available": 3,
+      "bySource": {
+        "mine": 3
+      }
     }
   },
   "installTargets": {
     "codex": {
-      "directory": ".codex/skills",
+      "directory": ".agents/skills",
+      "profileFile": "AGENTS.md",
       "label": "Codex"
     },
     "claude": {
       "directory": ".claude/skills",
+      "profileFile": "CLAUDE.md",
       "label": "Claude Code"
     }
   },
   "fields": {
-    "id": "稳定唯一标识，通常等于 Skill 名称。",
-    "name": "启用后的 Skill 目录名。",
-    "description": "给人和 Agent 阅读的使用场景描述。",
-    "sourceKind": "来源类型；当前版本通常是 fork 或 mine。",
-    "sourcePackage": "本地 Skill 目录名或维护中的 fork 名称。",
-    "provider": "原始提供方或本地维护方。",
-    "module": "可选分组；个人单个 Skill 通常为 null。",
-    "path": "本仓库内的 Skill 源目录。",
-    "skillFile": "本仓库内的 SKILL.md 路径。",
-    "available": "skillFile 是否存在，是否可创建软链接。",
-    "targets": "不同 Agent 的源路径和项目内目标软链路径。",
-    "tags": "页面搜索和筛选使用的标签。"
+    "skills": {
+      "id": "稳定唯一标识，通常等于 Skill 名称。",
+      "name": "启用后的 Skill 目录名。",
+      "description": "给人和 Agent 阅读的使用场景描述。",
+      "sourceKind": "来源类型；当前版本通常是 fork 或 mine。",
+      "sourcePackage": "本地 Skill 目录名或维护中的 fork 名称。",
+      "provider": "原始提供方或本地维护方。",
+      "module": "可选分组；个人单个 Skill 通常为 null。",
+      "path": "本仓库内的 Skill 源目录。",
+      "skillFile": "本仓库内的 SKILL.md 路径。",
+      "available": "skillFile 是否存在，是否可创建软链接。",
+      "targets": "不同 Agent 的源路径和项目内目标软链路径。",
+      "tags": "页面搜索和筛选使用的标签。"
+    },
+    "profiles": {
+      "id": "稳定唯一标识，通常等于项目类型名称。",
+      "name": "页面展示的项目级 Agent 模板名称。",
+      "description": "模板适用项目和规则范围。",
+      "type": "固定为 projectProfile。",
+      "sourceKind": "来源类型；当前版本通常是 mine。",
+      "defaultInstallMode": "默认安装方式，copy 表示复制初始化。",
+      "installModes": "支持的安装方式：copy 复制初始化，symlink 整文件软链，reference 本地引用。",
+      "profileFile": "本仓库内的 profile.json 路径。",
+      "available": "目标 Agent 文案源文件是否存在。",
+      "targets": "不同 Agent 的源文件路径和项目内目标文件路径。",
+      "tags": "页面搜索和筛选使用的标签。"
+    }
   },
   "skills": [
     {
@@ -60,7 +96,7 @@
       "targets": {
         "codex": {
           "source": "fork/article-metaphor-illustrator",
-          "link": ".codex/skills/article-metaphor-illustrator"
+          "link": ".agents/skills/article-metaphor-illustrator"
         },
         "claude": {
           "source": "fork/article-metaphor-illustrator",
@@ -71,6 +107,125 @@
         "illustration",
         "writing",
         "image-generation"
+      ]
+    },
+    {
+      "id": "write-docs-note",
+      "name": "write-docs-note",
+      "description": "当用户想把知识、经验、技术主题、工作流、排障过程或阅读材料总结成一篇清晰的中文笔记，或需要补全、扩写、重组已有笔记时使用。适用于 Obsidian、Docusaurus、Markdown 知识库或普通项目文档；不要求固定目录。",
+      "sourceKind": "mine",
+      "sourcePackage": "write-docs-note",
+      "provider": "mine",
+      "module": null,
+      "path": "mine/write-docs-note",
+      "skillFile": "mine/write-docs-note/SKILL.md",
+      "available": true,
+      "targets": {
+        "codex": {
+          "source": "mine/write-docs-note",
+          "link": ".agents/skills/write-docs-note"
+        },
+        "claude": {
+          "source": "mine/write-docs-note",
+          "link": ".claude/skills/write-docs-note"
+        }
+      },
+      "tags": [
+        "writing",
+        "knowledge",
+        "notes"
+      ]
+    }
+  ],
+  "profiles": [
+    {
+      "id": "frontend",
+      "name": "前端项目 Agent",
+      "description": "适用于 Web 前端项目的项目级 Agent 文案，覆盖 UI 实现、组件边界、样式约定、可访问性和验证要求。",
+      "type": "projectProfile",
+      "sourceKind": "mine",
+      "defaultInstallMode": "copy",
+      "installModes": [
+        "copy",
+        "symlink",
+        "reference"
+      ],
+      "profileFile": "profiles/frontend/profile.json",
+      "available": true,
+      "targets": {
+        "codex": {
+          "source": "profiles/frontend/AGENTS.md",
+          "link": "AGENTS.md"
+        },
+        "claude": {
+          "source": "profiles/frontend/AGENTS.md",
+          "link": "CLAUDE.md"
+        }
+      },
+      "tags": [
+        "frontend",
+        "web",
+        "ui"
+      ]
+    },
+    {
+      "id": "flutter",
+      "name": "Flutter 项目 Agent",
+      "description": "适用于 Flutter App 项目的项目级 Agent 文案，覆盖目录约定、状态管理、Widget 组织、国际化、测试和构建验证。",
+      "type": "projectProfile",
+      "sourceKind": "mine",
+      "defaultInstallMode": "copy",
+      "installModes": [
+        "copy",
+        "symlink",
+        "reference"
+      ],
+      "profileFile": "profiles/flutter/profile.json",
+      "available": true,
+      "targets": {
+        "codex": {
+          "source": "profiles/flutter/AGENTS.md",
+          "link": "AGENTS.md"
+        },
+        "claude": {
+          "source": "profiles/flutter/AGENTS.md",
+          "link": "CLAUDE.md"
+        }
+      },
+      "tags": [
+        "flutter",
+        "dart",
+        "mobile"
+      ]
+    },
+    {
+      "id": "node",
+      "name": "Node 项目 Agent",
+      "description": "适用于 Node.js 后端或工具项目的项目级 Agent 文案，覆盖模块边界、错误处理、配置、测试和构建验证。",
+      "type": "projectProfile",
+      "sourceKind": "mine",
+      "defaultInstallMode": "copy",
+      "installModes": [
+        "copy",
+        "symlink",
+        "reference"
+      ],
+      "profileFile": "profiles/node/profile.json",
+      "available": true,
+      "targets": {
+        "codex": {
+          "source": "profiles/node/AGENTS.md",
+          "link": "AGENTS.md"
+        },
+        "claude": {
+          "source": "profiles/node/AGENTS.md",
+          "link": "CLAUDE.md"
+        }
+      },
+      "tags": [
+        "node",
+        "typescript",
+        "backend"
       ]
     }
   ]

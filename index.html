@@ -113,6 +113,10 @@
       gap: 14px;
     }
 
+    [hidden] {
+      display: none !important;
+    }
+
     .field {
       display: grid;
       gap: 7px;
@@ -147,17 +151,33 @@
       gap: 8px;
     }
 
-    .target {
+    .view-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .target,
+    .view-tab,
+    .mode {
       height: 38px;
       color: var(--on-dark);
       background: var(--surface-dark-elevated);
       border: 1px solid rgba(250,249,245,.12);
     }
 
-    .target.active {
+    .target.active,
+    .view-tab.active,
+    .mode.active {
       background: var(--primary);
       border-color: var(--primary);
       color: #fff;
+    }
+
+    .mode-group {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 8px;
     }
 
     .stats {
@@ -442,9 +462,16 @@
         <strong>Skills Registry</strong>
       </div>
       <h1>本地 Skill 启用台</h1>
-      <p class="subtitle">搜索集中仓库里的 Skill，复制给 Agent 的安装提示词，或复制可在项目根目录执行的软链命令。</p>
+      <p class="subtitle">搜索集中仓库里的 Skill 或项目级 Agent 文案，复制给 Agent 的安装提示词，或复制可在项目根目录执行的命令。</p>
 
       <div class="controls">
+        <div class="field">
+          <label>类型</label>
+          <div class="view-tabs" role="group" aria-label="条目类型">
+            <button class="view-tab active" data-view="skills">Skills</button>
+            <button class="view-tab" data-view="profiles">Project Agents</button>
+          </div>
+        </div>
         <div class="field">
           <label for="query">搜索</label>
           <input id="query" type="search" placeholder="名称、描述、标签">
@@ -463,6 +490,14 @@
             <button class="target" data-target="claude">Claude</button>
           </div>
         </div>
+        <div id="installModeField" class="field" hidden>
+          <label>安装方式</label>
+          <div class="mode-group" role="group" aria-label="安装方式">
+            <button class="mode active" data-mode="copy">复制初始化</button>
+            <button class="mode" data-mode="symlink">整文件软链</button>
+            <button class="mode" data-mode="reference">本地引用</button>
+          </div>
+        </div>
       </div>
 
       <div class="stats">
@@ -475,7 +510,7 @@
     <main>
       <div class="topbar">
         <div>
-          <h2>选择一个 Skill</h2>
+          <h2 id="heading">选择一个 Skill</h2>
         </div>
         <div id="repo" class="repo"></div>
       </div>
@@ -492,17 +527,21 @@
   <script>
     const state = {
       registry: null,
-      skills: [],
+      view: "skills",
+      items: [],
       filtered: [],
       selected: null,
       query: "",
       source: "all",
-      target: "both"
+      target: "both",
+      installMode: "copy"
     };
 
     const els = {
       query: document.querySelector("#query"),
       source: document.querySelector("#source"),
+      heading: document.querySelector("#heading"),
+      installModeField: document.querySelector("#installModeField"),
       list: document.querySelector("#list"),
       detail: document.querySelector("#detail"),
       total: document.querySelector("#total"),
@@ -521,7 +560,17 @@
       return state.target === "both" ? ["codex", "claude"] : [state.target];
     }
 
-    function commandFor(skill) {
+    function parentDir(filePath) {
+      const parts = filePath.split("/");
+      parts.pop();
+      return parts.join("/") || ".";
+    }
+
+    function shellQuote(value) {
+      return `"${value.replace(/"/g, '\\"')}"`;
+    }
+
+    function commandForSkill(skill) {
       return targetKeys().map((key) => {
         const target = skill.targets[key];
         return [
@@ -531,13 +580,96 @@
       }).join("\n\n");
     }
 
-    function promptFor(skill) {
+    function commandForProfile(profile) {
+      return targetKeys().map((key) => {
+        const target = profile.targets[key];
+        const source = shellQuote(absolute(target.source));
+        const link = shellQuote(target.link);
+        const dir = parentDir(target.link);
+        const prepare = dir === "." ? "" : `mkdir -p ${shellQuote(dir)}\n`;
+        if (state.installMode === "reference") {
+          const refPath = `.agent-profiles/${profile.id}.agents.md`;
+          const ref = shellQuote(refPath);
+          const snippet = [
+            "# Project Agent Rules",
+            "",
+            `本项目使用共享项目级 Agent 规则。开始任何任务前，必须读取：`,
+            `\`${refPath}\``,
+            "",
+            "## Project Overrides",
+            "",
+            "- 在这里补充本项目专属规则。"
+          ].join("\\n");
+          const mergePath = `${target.link}.profile-reference.${profile.id}.md`;
+          return [
+            "mkdir -p .agent-profiles",
+            `ln -sfn ${source} ${ref}`,
+            `if [ -e ${link} ]; then`,
+            `  cat > ${shellQuote(mergePath)} <<'EOF'`,
+            snippet,
+            "EOF",
+            `  echo "冲突：${target.link} 已存在，未覆盖。请把 ${mergePath} 中的引用段落合并进 ${target.link}。"`,
+            "else",
+            `  cat > ${link} <<'EOF'`,
+            snippet,
+            "EOF",
+            "fi"
+          ].join("\n");
+        }
+        if (state.installMode === "symlink") {
+          return `${prepare}if [ -e ${link} ] && [ ! -L ${link} ]; then\n  echo "冲突：${target.link} 已存在且不是软链接，请先人工合并。"\nelse\n  ln -sfn ${source} ${link}\nfi`;
+        }
+        return `${prepare}if [ -e ${link} ]; then\n  echo "冲突：${target.link} 已存在，请先人工合并；未覆盖。"\nelse\n  cp ${source} ${link}\nfi`;
+      }).join("\n\n");
+    }
+
+    function commandFor(item) {
+      return state.view === "skills" ? commandForSkill(item) : commandForProfile(item);
+    }
+
+    function promptForSkill(skill) {
       const labels = targetKeys().map((key) => state.registry.installTargets[key].label).join(" 和 ");
       const lines = targetKeys().map((key) => {
         const target = skill.targets[key];
         return `- ${state.registry.installTargets[key].label}: 将 ${absolute(target.source)} 软链接到当前项目的 ${target.link}`;
       }).join("\n");
-      return `请在当前项目启用 Skill \`${skill.name}\`，目标是 ${labels}。\n\n要求：\n${lines}\n\n只创建必要目录和软链接；如果目标路径已经存在且不是软链接，请先说明冲突，不要删除真实目录。\n\n创建完成后请验证是否可行：检查目标路径存在、目标路径是软链接、软链接指向上面的源目录，并确认通过目标路径可以读取到 SKILL.md。最后简要报告验证结果。`;
+      return `请在当前项目启用 Skill \`${skill.name}\`，目标是 ${labels}。\n\n要求：\n${lines}\n\n只创建必要目录和软链接；如果目标路径已经存在且不是软链接，请先说明冲突，不要删除真实目录。如果因为沙箱限制无法创建指向项目外源目录的软链接，请按相同源路径和目标路径申请提升权限重试，不要改成复制 Skill 内容。\n\n创建完成后请验证是否可行：检查目标路径存在、目标路径是软链接、软链接指向上面的源目录，并确认通过目标路径可以读取到 SKILL.md。最后简要报告验证结果。`;
+    }
+
+    function promptForProfile(profile) {
+      const labels = targetKeys().map((key) => state.registry.installTargets[key].label).join(" 和 ");
+      const modeText = {
+        copy: "复制初始化",
+        symlink: "整文件软链",
+        reference: "本地引用"
+      }[state.installMode];
+      const actionText = {
+        copy: "复制到",
+        symlink: "作为整文件软链接到",
+        reference: "软链接为本地引用文件，并在项目级文案中引用"
+      }[state.installMode];
+      const lines = targetKeys().map((key) => {
+        const target = profile.targets[key];
+        if (state.installMode === "reference") {
+          return `- ${state.registry.installTargets[key].label}: 将 ${absolute(target.source)} 软链接为当前项目的 .agent-profiles/${profile.id}.agents.md，并在 ${target.link} 中补充“开始任务前读取该本地引用文件”的说明`;
+        }
+        return `- ${state.registry.installTargets[key].label}: 将 ${absolute(target.source)} ${actionText}当前项目的 ${target.link}`;
+      }).join("\n");
+      const conflict = {
+        copy: "如果目标文件已经存在，请先说明冲突并给出合并建议，不要直接覆盖。",
+        symlink: "如果目标路径已经存在且不是软链接，请先说明冲突，不要删除真实文件。",
+        reference: "如果 AGENTS.md 或 CLAUDE.md 已存在，请把引用说明合并进去；不要覆盖已有项目级规则。"
+      }[state.installMode];
+      const verify = {
+        copy: "检查目标文件存在、内容可读取，并确认目标文件包含项目级 Agent 规则标题。",
+        symlink: "检查目标路径存在、目标路径是软链接、软链接指向上面的源文件，并确认通过目标路径可以读取内容。",
+        reference: "检查 .agent-profiles 下的引用文件存在、是软链接、指向上面的源文件；检查 AGENTS.md 或 CLAUDE.md 包含读取该本地引用文件的说明；并确认通过引用路径可以读取内容。"
+      }[state.installMode];
+      return `请在当前项目初始化项目级 Agent 文案 \`${profile.name}\`，目标是 ${labels}，安装方式是${modeText}。\n\n要求：\n${lines}\n\n${conflict}\n\n完成后请验证是否可行：${verify}最后简要报告验证结果。`;
+    }
+
+    function promptFor(item) {
+      return state.view === "skills" ? promptForSkill(item) : promptForProfile(item);
     }
 
     function copy(text) {
@@ -549,15 +681,15 @@
 
     function filter() {
       const q = state.query.trim().toLowerCase();
-      state.filtered = state.skills.filter((skill) => {
-        const sourceOk = state.source === "all" || skill.sourceKind === state.source;
+      state.filtered = state.items.filter((item) => {
+        const sourceOk = state.source === "all" || item.sourceKind === state.source;
         const haystack = [
-          skill.name,
-          skill.description,
-          skill.sourceKind,
-          skill.sourcePackage,
-          skill.module,
-          ...(skill.tags || [])
+          item.name,
+          item.description,
+          item.sourceKind,
+          item.sourcePackage,
+          item.module,
+          ...(item.tags || [])
         ].filter(Boolean).join(" ").toLowerCase();
         return sourceOk && (!q || haystack.includes(q));
       });
@@ -567,8 +699,15 @@
       render();
     }
 
+    function activeCollection() {
+      return state.view === "skills"
+        ? (state.registry.skills || []).filter((item) => item.available)
+        : (state.registry.profiles || []).filter((item) => item.available);
+    }
+
     function renderSources() {
-      const kinds = [...new Set(state.skills.map((skill) => skill.sourceKind))].sort();
+      els.source.innerHTML = `<option value="all">全部来源</option>`;
+      const kinds = [...new Set(state.items.map((item) => item.sourceKind))].sort();
       for (const kind of kinds) {
         const option = document.createElement("option");
         option.value = kind;
@@ -586,9 +725,9 @@
         els.list.append(empty);
         return;
       }
-      for (const skill of state.filtered) {
+      for (const item of state.filtered) {
         const card = document.createElement("button");
-        card.className = `card${skill === state.selected ? " active" : ""}`;
+        card.className = `card${item === state.selected ? " active" : ""}`;
         card.type = "button";
         card.innerHTML = `
           <div class="card-head">
@@ -597,21 +736,21 @@
           </div>
           <p class="desc"></p>
         `;
-        card.querySelector(".name").textContent = skill.name;
-        card.querySelector(".desc").textContent = skill.description || "无描述";
+        card.querySelector(".name").textContent = item.name;
+        card.querySelector(".desc").textContent = item.description || "无描述";
         const badges = card.querySelector(".badges");
         const source = document.createElement("span");
         source.className = "badge source";
-        source.textContent = skill.sourceKind;
+        source.textContent = item.sourceKind;
         badges.append(source);
-        for (const tag of (skill.tags || []).slice(0, 3)) {
+        for (const tag of (item.tags || []).slice(0, 3)) {
           const badge = document.createElement("span");
           badge.className = "badge";
           badge.textContent = tag;
           badges.append(badge);
         }
         card.addEventListener("click", () => {
-          state.selected = skill;
+          state.selected = item;
           render();
         });
         els.list.append(card);
@@ -619,13 +758,13 @@
     }
 
     function renderDetail() {
-      const skill = state.selected;
-      if (!skill) {
-        els.detail.innerHTML = `<h3>未选择</h3><p>从左侧列表选择一个 Skill。</p>`;
+      const item = state.selected;
+      if (!item) {
+        els.detail.innerHTML = `<h3>未选择</h3><p>从左侧列表选择一个条目。</p>`;
         return;
       }
-      const command = commandFor(skill);
-      const prompt = promptFor(skill);
+      const command = commandFor(item);
+      const prompt = promptFor(item);
       els.detail.innerHTML = `
         <h3></h3>
         <p></p>
@@ -636,19 +775,41 @@
         </div>
         <pre></pre>
       `;
-      els.detail.querySelector("h3").textContent = skill.name;
-      els.detail.querySelector("p").textContent = skill.description || "无描述";
-      els.detail.querySelector(".path").textContent = skill.skillFile;
+      els.detail.querySelector("h3").textContent = item.name;
+      els.detail.querySelector("p").textContent = item.description || "无描述";
+      els.detail.querySelector(".path").textContent = state.view === "skills" ? item.skillFile : item.profileFile;
+      els.detail.querySelector('[data-copy="command"]').textContent = state.view === "skills"
+        ? "复制软链命令"
+        : ({
+            copy: "复制初始化命令",
+            symlink: "复制软链命令",
+            reference: "复制引用命令"
+          }[state.installMode]);
       els.detail.querySelector("pre").textContent = command;
       els.detail.querySelector('[data-copy="prompt"]').addEventListener("click", () => copy(prompt));
       els.detail.querySelector('[data-copy="command"]').addEventListener("click", () => copy(command));
     }
 
     function render() {
-      els.total.textContent = state.skills.length;
+      els.heading.textContent = state.view === "skills" ? "选择一个 Skill" : "选择项目级 Agent";
+      els.installModeField.hidden = state.view === "skills";
+      els.total.textContent = state.items.length;
       els.visible.textContent = state.filtered.length;
       renderList();
       renderDetail();
+    }
+
+    function switchView(view) {
+      state.view = view;
+      state.source = "all";
+      state.items = activeCollection();
+      state.filtered = state.items;
+      state.selected = state.items[0] || null;
+      document.querySelectorAll(".view-tab").forEach((item) => {
+        item.classList.toggle("active", item.dataset.view === view);
+      });
+      renderSources();
+      filter();
     }
 
     async function init() {
@@ -656,12 +817,8 @@
         const response = await fetch("./registry.json", { cache: "no-store" });
         if (!response.ok) throw new Error(`HTTP ${response.status}`);
         state.registry = await response.json();
-        state.skills = (state.registry.skills || []).filter((skill) => skill.available);
-        state.filtered = state.skills;
-        state.selected = state.skills[0] || null;
         els.repo.textContent = state.registry.repository;
-        renderSources();
-        render();
+        switchView("skills");
       } catch (error) {
         els.notice.hidden = false;
         els.notice.textContent = "无法读取 registry.json。请在仓库根目录运行 python3 -m http.server 8765 后访问 http://localhost:8765/index.html。";
@@ -679,11 +836,24 @@
       filter();
     });
 
+    document.querySelectorAll(".view-tab").forEach((button) => {
+      button.addEventListener("click", () => switchView(button.dataset.view));
+    });
+
     document.querySelectorAll(".target").forEach((button) => {
       button.addEventListener("click", () => {
         document.querySelectorAll(".target").forEach((item) => item.classList.remove("active"));
         button.classList.add("active");
         state.target = button.dataset.target;
+        renderDetail();
+      });
+    });
+
+    document.querySelectorAll(".mode").forEach((button) => {
+      button.addEventListener("click", () => {
+        document.querySelectorAll(".mode").forEach((item) => item.classList.remove("active"));
+        button.classList.add("active");
+        state.installMode = button.dataset.mode;
         renderDetail();
       });
     });

@@ -1,0 +1,8 @@
+{
+  "id": "flutter",
+  "name": "Flutter 项目 Agent",
+  "description": "适用于 Flutter App 项目的项目级 Agent 文案，覆盖目录约定、状态管理、Widget 组织、国际化、测试和构建验证。",
+  "defaultInstallMode": "copy",
+  "installModes": ["copy", "symlink", "reference"],
+  "tags": ["flutter", "dart", "mobile"]
+}

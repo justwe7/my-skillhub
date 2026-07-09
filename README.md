@@ -9,15 +9,18 @@ upstream/  # 第三方原版 Skills：只更新，不直接修改
 fork/      # Fork 后维护的第三方 Skills：可以本地修改、提交、提 PR
 mine/      # 自己编写和维护的 Skills
 npx/       # npx 安装器生成或实验的 Skill 组，本版本先不进入页面索引
+profiles/  # 项目级 Agent 文案模板：前端、Flutter、Node 等
 ```
 
 当前版本只控制个人维护的单个 Skill，主要是 `fork/<skill-name>/SKILL.md` 和 `mine/<skill-name>/SKILL.md`。`npx/` 下的内容通常是一整套 Skill 组，软链时应该把整套目录链接过去，例如 `npx/mattpocock/.agents/skills`，本版本先忽略这类来源。
+
+项目级 Agent 文案放在 `profiles/`。它不是 Skill，而是项目启动上下文，例如前端、Flutter、Node 项目的 `AGENTS.md` 和 `CLAUDE.md`。默认安装方式是复制初始化，项目后续可以自行修改；也可以选择整文件软链或本地引用。
 
 ## 核心文件
 
 - `README.md`：给人看的维护说明。
 - `AGENTS.md`：给 Agent 看的操作规则。
-- `registry.json`：自动生成的个人 Skill 索引数据，不手动编辑。
+- `registry.json`：自动生成的 Skill 与 Profile 索引数据，不手动编辑。
 - `index.html`：本地可视化页面，只读取 `registry.json`，用于搜索、查看、复制安装提示词或命令。
 - `DESIGN-claude.md`：页面视觉参考。
 
@@ -43,15 +46,17 @@ http://localhost:8765/index.html
 
 第一种：复制提示词给 Codex 或 Claude Code，让 Agent 在当前项目里创建软链接。适合你已经在目标项目中打开 Agent 会话。
 
-第二种：复制命令，在目标项目根目录执行。命令会创建 `.codex/skills` 或 `.claude/skills`，并把选中的 Skill 链接到项目内。
+第二种：复制命令，在目标项目根目录执行。命令会创建 `.agents/skills` 或 `.claude/skills`，并把选中的 Skill 链接到项目内。
 
 无论使用哪种方式，创建软链接后都应验证：目标路径存在、目标路径是软链接、指向本仓库里的源目录，并且通过目标路径可以读取到 `SKILL.md`。
+
+如果 Agent 在目标项目中创建指向本仓库的软链接时被沙箱拦截，应按相同源路径和目标路径申请提升权限重试，不要改成复制 Skill 内容。
 
 示例：
 
 ```sh
-mkdir -p .codex/skills
-ln -sfn "/Users/debugger/bugcave/github/skills/fork/article-metaphor-illustrator" ".codex/skills/article-metaphor-illustrator"
+mkdir -p .agents/skills
+ln -sfn "/Users/debugger/bugcave/github/skills/fork/article-metaphor-illustrator" ".agents/skills/article-metaphor-illustrator"
 ```
 
 Claude Code 对应：
@@ -61,7 +66,44 @@ mkdir -p .claude/skills
 ln -sfn "/Users/debugger/bugcave/github/skills/fork/article-metaphor-illustrator" ".claude/skills/article-metaphor-illustrator"
 ```
 
-Codex 和 Claude Code 可以单独安装，也可以共存安装。共存时同一个项目会同时存在 `.codex/skills/<name>` 和 `.claude/skills/<name>`。
+Codex 和 Claude Code 可以单独安装，也可以共存安装。共存时同一个项目会同时存在 `.agents/skills/<name>` 和 `.claude/skills/<name>`。
+
+## 初始化项目级 Agent 文案
+
+页面的 `Project Agents` 视图用于初始化项目级文案。当前内置：
+
+- `frontend`：Web 前端项目。
+- `flutter`：Flutter App 项目。
+- `node`：Node.js 后端、脚本或工具项目。
+
+安装方式：
+
+- 复制初始化：默认方式。把模板复制成项目根目录的 `AGENTS.md` 或 `CLAUDE.md`，后续项目可自由修改。
+- 整文件软链：把项目根目录的 `AGENTS.md` 或 `CLAUDE.md` 直接链接到本仓库模板，后续跟随本仓库更新。
+- 本地引用：项目根目录保留自己的 `AGENTS.md` 或 `CLAUDE.md`，只在其中补充“开始任务前读取本地引用文件”的说明；本地引用文件再软链到本仓库模板。这个模式适合既要项目自定义规则，又要共享中央模板。
+
+复制初始化示例：
+
+```sh
+cp "/Users/debugger/bugcave/github/skills/profiles/flutter/AGENTS.md" "AGENTS.md"
+cp "/Users/debugger/bugcave/github/skills/profiles/flutter/AGENTS.md" "CLAUDE.md"
+```
+
+如果目标文件已经存在，不要直接覆盖。应先人工合并，或让 Agent 给出合并建议。
+
+本地引用示例：
+
+```sh
+mkdir -p .agent-profiles
+ln -sfn "/Users/debugger/bugcave/github/skills/profiles/flutter/AGENTS.md" ".agent-profiles/flutter.agents.md"
+```
+
+然后在项目的 `AGENTS.md` 中补充：
+
+```md
+本项目使用共享 Flutter Agent 规则。开始任何任务前，必须读取：
+`.agent-profiles/flutter.agents.md`
+```
 
 ## 新增 Skill
 
@@ -83,6 +125,32 @@ description: 什么时候应该使用这个 Skill。
 
 然后重新生成 `registry.json`。当前仓库没有固定生成脚本时，可以让 Agent 根据 `AGENTS.md` 的规则扫描 `fork/*/SKILL.md` 和 `mine/*/SKILL.md` 并更新索引。
 
+## 新增 Project Agent Profile
+
+在 `profiles/<profile-id>/` 下新增：
+
+```text
+profile.json
+AGENTS.md
+```
+
+`profile.json` 示例：
+
+```json
+{
+  "id": "backend",
+  "name": "后端项目 Agent",
+  "description": "适用于后端服务项目的项目级 Agent 文案。",
+  "defaultInstallMode": "copy",
+  "installModes": ["copy", "symlink", "reference"],
+  "tags": ["backend", "api"]
+}
+```
+
+新增后重新生成 `registry.json`，并确认页面 `Project Agents` 视图能搜索和复制命令。
+
+同一个 profile 只维护一份源文案 `AGENTS.md`。Codex 安装时写入项目根目录的 `AGENTS.md`，Claude Code 安装时把同一份源文案复制或链接为项目根目录的 `CLAUDE.md`。
+
 ## 更新已有 Skill
 
 先更新对应来源目录，再通过 git 对比确认变化：
@@ -100,6 +168,7 @@ git diff -- <skill-path>
 - 不在项目里复制 Skill 内容，项目只保留软链接。
 - 不直接修改 `upstream/` 中的第三方原版；需要改动时复制或迁移到 `fork/`。
 - `registry.json` 是产物，不手工维护字段。
-- 页面不内嵌 Skill 清单，只读取 `registry.json`。
+- 页面不内嵌 Skill 或 Profile 清单，只读取 `registry.json`。
 - 本版本先只管理个人维护的单个 Skill；`npx/` Skill 组后续再按整套目录建立索引和软链。
+- 项目级 Agent 文案放在 `profiles/`，默认复制初始化；需要持续同步时优先考虑本地引用，只有确认整个项目级文件都应由中央模板托管时才使用整文件软链。
 - 删除或重命名 Skill 后，要同步更新索引，并检查已有项目软链接是否失效。
