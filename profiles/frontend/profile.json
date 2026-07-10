@@ -1,8 +1,5 @@
 {
   "id": "frontend",
   "name": "前端项目 Agent",
-  "description": "适用于 Web 前端项目的项目级 Agent 文案，覆盖 UI 实现、组件边界、样式约定、可访问性和验证要求。",
-  "defaultInstallMode": "copy",
-  "installModes": ["copy", "symlink", "reference"],
-  "tags": ["frontend", "web", "ui"]
+  "description": "适用于 Web 前端项目的项目级 Agent 文案，覆盖 UI 实现、组件边界、样式约定、可访问性和验证要求。"
 }

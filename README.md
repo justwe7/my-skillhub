@@ -20,25 +20,24 @@ profiles/  # 项目级 Agent 文案模板：前端、Flutter、Node 等
 
 - `README.md`：给人看的维护说明。
 - `AGENTS.md`：给 Agent 看的操作规则。
-- `registry.json`：自动生成的 Skill 与 Profile 索引数据，不手动编辑。
-- `index.html`：本地可视化页面，只读取 `registry.json`，用于搜索、查看、复制安装提示词或命令。
+- `scripts/build-registry.mjs`：统一扫描源目录并生成页面数据的脚本。
+- `registry-data.js`：自动生成的唯一页面数据，供 `file://` 页面直接读取，不手动编辑。
+- `index.html`：可直接双击打开的本地可视化页面，用于搜索、查看、复制安装提示词或命令。
 - `DESIGN-claude.md`：页面视觉参考。
 
 ## 使用页面
 
-在仓库根目录启动静态服务：
-
-```sh
-python3 -m http.server 8765
-```
-
-然后打开：
+直接双击仓库根目录的 `index.html`，或者在浏览器中打开：
 
 ```text
-http://localhost:8765/index.html
+file:///Users/debugger/bugcave/github/skills/index.html
 ```
 
-不建议直接用 `file://` 打开页面，因为多数浏览器会阻止 HTML 读取旁边的 `registry.json`。
+页面通过同目录的 `registry-data.js` 读取数据，不需要启动 HTTP 服务，也不占用端口。更新 Skill 或 Profile 后运行下面的命令刷新页面数据：
+
+```sh
+node scripts/build-registry.mjs
+```
 
 ## 在项目中启用 Skill
 
@@ -112,7 +111,7 @@ ln -sfn "/Users/debugger/bugcave/github/skills/profiles/flutter/AGENTS.md" ".age
 - 第三方原版：放入 `upstream/<vendor-or-package>/<skill-name>/`。
 - 本地维护的第三方 fork：放入 `fork/<skill-name>/`。
 - 自己写的：放入 `mine/<skill-name>/`。
-- npx 安装器输出：放入 `npx/<package-or-tool>/`，但本版本先不纳入 `registry.json`。
+- npx 安装器输出：放入 `npx/<package-or-tool>/`，但本版本先不纳入 Registry 产物。
 
 新增后确保目录里有 `SKILL.md`，并在 frontmatter 中尽量提供：
 
@@ -123,7 +122,11 @@ description: 什么时候应该使用这个 Skill。
 ---
 ```
 
-然后重新生成 `registry.json`。当前仓库没有固定生成脚本时，可以让 Agent 根据 `AGENTS.md` 的规则扫描 `fork/*/SKILL.md` 和 `mine/*/SKILL.md` 并更新索引。
+然后通过固定脚本重新生成页面数据：
+
+```sh
+node scripts/build-registry.mjs
+```
 
 ## 新增 Project Agent Profile
 
@@ -140,14 +143,11 @@ AGENTS.md
 {
   "id": "backend",
   "name": "后端项目 Agent",
-  "description": "适用于后端服务项目的项目级 Agent 文案。",
-  "defaultInstallMode": "copy",
-  "installModes": ["copy", "symlink", "reference"],
-  "tags": ["backend", "api"]
+  "description": "适用于后端服务项目的项目级 Agent 文案。"
 }
 ```
 
-新增后重新生成 `registry.json`，并确认页面 `Project Agents` 视图能搜索和复制命令。
+新增后运行 `node scripts/build-registry.mjs`，并确认页面 `Project Agents` 视图能搜索和复制命令。
 
 同一个 profile 只维护一份源文案 `AGENTS.md`。Codex 安装时写入项目根目录的 `AGENTS.md`，Claude Code 安装时把同一份源文案复制或链接为项目根目录的 `CLAUDE.md`。
 
@@ -161,14 +161,14 @@ git diff --stat
 git diff -- <skill-path>
 ```
 
-确认新增、删除或修改的 Skill 后，重新生成 `registry.json`。
+确认新增、删除或修改的 Skill 后，运行 `node scripts/build-registry.mjs`。
 
 ## 维护原则
 
 - 不在项目里复制 Skill 内容，项目只保留软链接。
 - 不直接修改 `upstream/` 中的第三方原版；需要改动时复制或迁移到 `fork/`。
-- `registry.json` 是产物，不手工维护字段。
-- 页面不内嵌 Skill 或 Profile 清单，只读取 `registry.json`。
+- `registry-data.js` 是唯一 Registry 产物，不手工维护；统一运行生成脚本更新。
+- 页面不内嵌 Skill 或 Profile 清单，只读取 `registry-data.js`。
 - 本版本先只管理个人维护的单个 Skill；`npx/` Skill 组后续再按整套目录建立索引和软链。
 - 项目级 Agent 文案放在 `profiles/`，默认复制初始化；需要持续同步时优先考虑本地引用，只有确认整个项目级文件都应由中央模板托管时才使用整文件软链。
 - 删除或重命名 Skill 后，要同步更新索引，并检查已有项目软链接是否失效。
