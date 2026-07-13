@@ -1,81 +1,51 @@
-# Article Metaphor Illustrator
+# 文章配图设计师
 
-[中文](README_ZH.md)
+一个用于给中文文章生成手绘配图的 Codex Skill。
 
-A Codex Skill that creates hand-drawn illustrations for Chinese articles.
+把文章、文档链接或其中一段内容交给 Codex，它会先理解文章，再判断哪里需要图、适合用什么图型，最后生成 16:9 横向插图。它既可以做流程图、架构图、对比图、关系图和结构图，也可以为偏感性的文字生成克制的概念插图。
 
-Give Codex an article, a document link, or a selected passage. The Skill reads the content, finds where illustrations would help, develops the visual concept, and generates 16:9 images.
+默认主视觉角色是 `assets/wuxia-visual.png` 中的侠客。你可以替换成自己的角色、公司 IP 或个人头像，让整套配图保持一致的视觉主题。
 
-It can visualize workflows, architectures, comparisons, relationships, and structures. It can also create restrained conceptual illustrations for personal and emotional writing.
+![ip](wuxia-visual.png)
 
-![Direct Codex workflow](examples/01-direct-codex-workflow.png)
 
-## What It Does
+![文章配图示例](examples/02-PNG转WebP发布.webp)
 
-1. Finds the strongest illustration points in articles, blog posts, and long-form writing
-2. Turns workflows, architectures, comparisons, and relationships into hand-drawn explanatory visuals
-3. Preserves concrete details and key metaphors from the source instead of producing generic illustrations
-4. Uses a recurring sword-carrying wuxia mascot to keep the visual language consistent
-5. Produces 16:9 images ready for articles, presentations, and internal documents
+## 使用
 
-## Examples
-
-### Technical Workflows
-
-![One group, one project](examples/02-one-group-one-project.png)
-
-### Business Processes
-
-![Business data inspection](examples/04-business-data-inspection.png)
-
-### Reasoning and Relationships
-
-![Reasoning flow](examples/05-reasoning-flow.png)
-
-### Personal Writing
-
-![The last phone call](examples/03-last-phone-call.png)
-
-![Stories keep growing](examples/06-story-keeps-growing.png)
-
-## Usage
-
-Give Codex an article, Word file, or readable document link, then say:
+把文章内容发给 Codex，然后说：
 
 ```text
-Create illustrations for this article
+给这篇文章配图
 ```
 
-You can also provide a single passage:
+也可以只给一段内容：
 
 ```text
-Create one hand-drawn illustration for this passage
+给这一段做一张手绘配图
 ```
 
-The Skill handles content analysis, placement selection, diagram routing, visual conception, and image generation.
+Skill 会自动完成文章理解、配图位置选择、图型判断、画面构思、提示词组织和图片生成。
 
-## Installation
+## 自定义主视觉
 
-Send this repository URL to Codex:
+默认角色参考图位于：
 
 ```text
-https://github.com/gainubi/article-metaphor-illustrator
-
-Install this Skill for me
+assets/wuxia-visual.png
 ```
 
-Codex will install it automatically. Restart Codex after the installation.
+如果想换成自己的角色，替换这张图，并同步修改 `assets/README.md` 中的角色描述。角色描述应写清楚外形、发型、服装、配色、核心识别点，以及哪些变化允许、哪些变化禁止。
 
-For manual installation, download the repository ZIP and extract it to `~/.codex/skills/article-metaphor-illustrator`.
+生成文章插图时，Skill 会先读取主视觉参考图，再根据文章内容改变角色动作、姿势、道具和场景，但会尽量保留角色身份和核心特征。
 
-## Customization
+## 适合场景
 
-The default character reference is stored at `assets/wuxia-visual.png`. You can replace it with a character, company mascot, or personal avatar that you have the right to use. The reference should clearly show the full character silhouette and key identifying traits.
+- 公众号文章、博客和长文配图
+- 技术文章里的流程、架构、关系和结构说明
+- 产品、业务和工作流文章里的解释图
+- 个人表达、复盘和感性文章里的概念插图
 
-## Acknowledgements
 
-The early concept was inspired by [Ian Xiaohei Illustrations](https://github.com/helloianneo/ian-xiaohei-illustrations).
-
-## License
-
-[MIT License](LICENSE)
+## 参考
+- 项目的修改自https://github.com/gainubi/article-metaphor-illustrator
