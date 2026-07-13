@@ -8,11 +8,11 @@
 upstream/  # 第三方原版 Skills：只更新，不直接修改
 fork/      # Fork 后维护的第三方 Skills：可以本地修改、提交、提 PR
 mine/      # 自己编写和维护的 Skills
-npx/       # npx 安装器生成或实验的 Skill 组，本版本先不进入页面索引
+npx/       # npx 安装器生成的 Skill 套件，页面按套件索引
 profiles/  # 项目级 Agent 文案模板：前端、Flutter、Node 等
 ```
 
-当前版本只控制个人维护的单个 Skill，主要是 `fork/<skill-name>/SKILL.md` 和 `mine/<skill-name>/SKILL.md`。`npx/` 下的内容通常是一整套 Skill 组，软链时应该把整套目录链接过去，例如 `npx/mattpocock/.agents/skills`，本版本先忽略这类来源。
+个人维护的单个 Skill 来自 `fork/<skill-name>/SKILL.md` 和 `mine/<skill-name>/SKILL.md`。`npx/` 下的整套 Skill 在页面上只显示套件名称；项目启用时，将套件中的每个子 Skill 分别链接到项目目录，允许它与单个 Skill 或其他套件共存。
 
 项目级 Agent 文案放在 `profiles/`。它不是 Skill，而是项目启动上下文，例如前端、Flutter、Node 项目的 `AGENTS.md` 和 `CLAUDE.md`。默认安装方式是复制初始化，项目后续可以自行修改；也可以选择整文件软链或本地引用。
 
@@ -111,7 +111,7 @@ ln -sfn "/Users/debugger/bugcave/github/skills/profiles/flutter/AGENTS.md" ".age
 - 第三方原版：放入 `upstream/<vendor-or-package>/<skill-name>/`。
 - 本地维护的第三方 fork：放入 `fork/<skill-name>/`。
 - 自己写的：放入 `mine/<skill-name>/`。
-- npx 安装器输出：放入 `npx/<package-or-tool>/`，但本版本先不纳入 Registry 产物。
+- npx 安装器输出：放入 `npx/<suite-name>/`，保留 `skills-lock.json` 和 `.agents/skills/`，生成器会把它作为一个 Suite 索引。
 
 新增后确保目录里有 `SKILL.md`，并在 frontmatter 中尽量提供：
 
@@ -151,6 +151,19 @@ AGENTS.md
 
 同一个 profile 只维护一份源文案 `AGENTS.md`。Codex 安装时写入项目根目录的 `AGENTS.md`，Claude Code 安装时把同一份源文案复制或链接为项目根目录的 `CLAUDE.md`。
 
+## 管理 npx Skill 套件
+
+例如 `npx/mattpocock-skills/` 在页面上只显示一个 `mattpocock-skills` 条目。生成器读取其 `skills-lock.json`，并以 `.agents/skills/` 作为 canonical 源目录。
+
+项目启用时不会复制 Skill，也不会把整个 skills 容器链接过去，而是生成类似下面的成员级软链接：
+
+```text
+.agents/skills/tdd -> <repo>/npx/mattpocock-skills/.agents/skills/tdd
+.agents/skills/research -> <repo>/npx/mattpocock-skills/.agents/skills/research
+```
+
+安装命令会先预检全部成员；如果任一目标与预期来源冲突，则不创建任何套件链接。套件更新由用户自行执行，更新后运行 `node scripts/build-registry.mjs` 刷新成员列表。
+
 ## 更新已有 Skill
 
 先更新对应来源目录，再通过 git 对比确认变化：
@@ -169,6 +182,6 @@ git diff -- <skill-path>
 - 不直接修改 `upstream/` 中的第三方原版；需要改动时复制或迁移到 `fork/`。
 - `registry-data.js` 是唯一 Registry 产物，不手工维护；统一运行生成脚本更新。
 - 页面不内嵌 Skill 或 Profile 清单，只读取 `registry-data.js`。
-- 本版本先只管理个人维护的单个 Skill；`npx/` Skill 组后续再按整套目录建立索引和软链。
+- `npx/` Skill 组在页面上按套件建立索引，安装时展开为成员级软链接。
 - 项目级 Agent 文案放在 `profiles/`，默认复制初始化；需要持续同步时优先考虑本地引用，只有确认整个项目级文件都应由中央模板托管时才使用整文件软链。
 - 删除或重命名 Skill 后，要同步更新索引，并检查已有项目软链接是否失效。

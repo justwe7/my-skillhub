@@ -43,6 +43,36 @@ globalThis.SKILL_REGISTRY = {
       "source": "mine/write-docs-note"
     }
   ],
+  "suites": [
+    {
+      "name": "mattpocock-skills",
+      "description": "mattpocock/skills Skill 套件，包含 21 个子 Skill。",
+      "source": "npx/mattpocock-skills/.agents/skills",
+      "members": [
+        "ask-matt",
+        "code-review",
+        "codebase-design",
+        "diagnosing-bugs",
+        "domain-modeling",
+        "grill-me",
+        "grill-with-docs",
+        "grilling",
+        "handoff",
+        "implement",
+        "improve-codebase-architecture",
+        "prototype",
+        "research",
+        "setup-matt-pocock-skills",
+        "tdd",
+        "teach",
+        "to-spec",
+        "to-tickets",
+        "triage",
+        "wayfinder",
+        "writing-great-skills"
+      ]
+    }
+  ],
   "profiles": [
     {
       "id": "flutter",

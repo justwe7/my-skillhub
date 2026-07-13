@@ -13,10 +13,10 @@
 - `upstream/`：第三方原版 Skills，只更新，不直接修改。
 - `fork/`：Fork 后维护的第三方 Skills，可以本地修改、提交、提 PR。
 - `mine/`：用户自己编写和维护的 Skills。
-- `npx/`：npx 安装器生成或实验的 Skill 组。本版本先忽略，不写入 Registry 产物。
+- `npx/`：npx 安装器生成的 Skill 套件。页面按套件显示，项目启用时展开为多个子 Skill 软链接。
 - `profiles/`：项目级 Agent 文案模板，例如前端、Flutter、Node。
 
-当前版本只控制个人维护的单个 Skill：`fork/*/SKILL.md` 和 `mine/*/SKILL.md`。优先从 `SKILL.md` frontmatter 读取 `name` 和 `description`。
+个人维护的单个 Skill 来自 `fork/*/SKILL.md` 和 `mine/*/SKILL.md`；npx 套件来自 `npx/*/skills-lock.json`。单个 Skill 优先从 `SKILL.md` frontmatter 读取 `name` 和 `description`。
 
 项目级 Agent 文案不是 Skill。它用于初始化项目根目录的 `AGENTS.md` 和 `CLAUDE.md`，默认安装方式是复制初始化，可选整文件软链或本地引用。
 
@@ -28,7 +28,7 @@
 node scripts/build-registry.mjs
 ```
 
-生成数据只包含仓库路径、`skills[]` 和 `profiles[]`。条目只保留名称、描述及安装必需的源路径；Profile 额外保留内部 id。不要生成 tags、provider、来源统计、字段说明或其他展示元数据。
+生成数据只包含仓库路径、`skills[]`、`suites[]` 和 `profiles[]`。条目只保留名称、描述及安装必需的数据；Suite 额外保留子 Skill 名称列表，Profile 额外保留内部 id。不要生成 tags、provider、来源统计、字段说明或其他展示元数据。
 
 页面通过经典脚本读取 `registry-data.js`，以支持直接通过 `file://` 打开 `index.html`。不要把 Skill 或 Profile 清单硬编码进 HTML。
 
@@ -47,7 +47,15 @@ node scripts/build-registry.mjs
 1. 在 `profiles/<profile-id>/` 下维护 `profile.json` 和 `AGENTS.md`。
 2. `profile.json` 只维护 `id`、`name`、`description`。
 3. 运行 `node scripts/build-registry.mjs`，把 profile 写入 `registry-data.js` 的 `profiles[]`。
-5. 检查页面 `Project Agents` 视图能搜索、查看、复制提示词和命令。
+4. 检查页面 `Project Agents` 视图能搜索、查看、复制提示词和命令。
+
+## 新增或更新 Skill Suite 的流程
+
+1. 把 npx 安装结果放在 `npx/<suite-name>/`，保留 `skills-lock.json` 和 `.agents/skills/`。
+2. 更新动作由用户自行执行和确认；本仓库不自动联网更新第三方套件。
+3. 运行 `node scripts/build-registry.mjs`。生成器从 `skills-lock.json` 读取成员，并校验 `.agents/skills/<member>/SKILL.md` 存在且名称一致。
+4. 页面只显示一个 Suite 条目，不把成员拆成独立卡片。
+5. 项目启用 Suite 时，以 `.agents/skills` 为 canonical 源，将全部成员逐个软链接到目标 Agent 的 skills 目录。
 
 ## 生成 Registry 的当前规则
 
@@ -55,11 +63,14 @@ node scripts/build-registry.mjs
 
 - `fork/*/SKILL.md`：每个目录作为一个个人维护 Skill。
 - `mine/*/SKILL.md`：每个目录作为一个个人维护 Skill。
+- `npx/*/skills-lock.json`：每个目录作为一个 Skill Suite，成员源目录固定为该套件的 `.agents/skills/`。
 - `profiles/*/profile.json`：每个目录作为一个项目级 Agent Profile。
 
 生成入口固定为 `node scripts/build-registry.mjs`。不要让 Agent 临时拼装或零散修改生成结果。脚本会校验 Skill/Profile 名称、描述、重复 id 和源文件存在性。
 
-不要把 `npx/` 下的每个 `SKILL.md` 拆成独立页面条目。npx 生成的来源通常是 Skill 组，后续如果要支持，应按整套目录建模，例如把 `npx/mattpocock/.agents/skills` 链接到项目的 `.agents/skills` 或对应 Agent 目录。本版本先完全忽略 `npx/`。
+不要把 `npx/` 下的每个 `SKILL.md` 拆成独立页面条目，也不要把整个 `.agents/skills` 容器链接到项目。套件是页面管理单位，子 Skill 才是 Agent 文件系统中的安装单位。
+
+安装 Suite 前必须预检全部目标。任一目标存在且不是指向预期源目录的软链接时，报告冲突并停止，不创建部分链接。全部无冲突后再逐个创建软链接，并验证所有目标均可读取 `SKILL.md`。
 
 ## 安装软链规则
 
@@ -170,5 +181,5 @@ fi
 - 不要把页面做成依赖构建工具的应用；保持本地静态 HTML 即可。
 - 不要把仓库内 Skill 复制到具体项目；项目只创建软链接。
 - 项目级 Agent 文案默认复制初始化；用户选择本地引用时只创建引用文件软链并补充项目级说明；只有用户明确选择整文件软链时才把 `AGENTS.md` 或 `CLAUDE.md` 本身做成软链接。
-- 当前版本不要把 `npx/` 内容写进 Registry 产物。
+- `npx/` 套件只按 Suite 写入 Registry，不生成子 Skill 页面条目。
 - 遇到用户已有改动，不要回滚；只处理本任务相关文件。

@@ -99,6 +99,48 @@ async function scanSkills() {
   return skills.sort((left, right) => left.name.localeCompare(right.name));
 }
 
+async function scanSuites() {
+  const suitesRoot = path.join(repository, "npx");
+  const entries = await readdir(suitesRoot, { withFileTypes: true }).catch((error) => {
+    if (error.code === "ENOENT") return [];
+    throw error;
+  });
+  const suites = [];
+
+  for (const entry of entries.filter((item) => item.isDirectory())) {
+    const lockFile = `npx/${entry.name}/skills-lock.json`;
+    const absoluteLockFile = path.join(repository, lockFile);
+    if (!(await exists(absoluteLockFile))) continue;
+
+    const lock = await readJson(absoluteLockFile);
+    const members = Object.keys(lock.skills || {}).sort();
+    if (!members.length) fail(`${lockFile} 没有 Skill`);
+
+    const origins = [...new Set(Object.values(lock.skills).map((skill) => skill.source).filter(Boolean))];
+    if (origins.length !== 1) fail(`${lockFile} 必须只包含一个套件来源`);
+
+    const source = `npx/${entry.name}/.agents/skills`;
+    for (const member of members) {
+      const skillFile = `${source}/${member}/SKILL.md`;
+      const absoluteSkillFile = path.join(repository, skillFile);
+      if (!(await exists(absoluteSkillFile))) fail(`${skillFile} 不存在`);
+      const frontmatter = parseFrontmatter(await readFile(absoluteSkillFile, "utf8"), skillFile);
+      if (frontmatter.name !== member) {
+        fail(`${skillFile} 的 name 应为 ${member}，实际为 ${frontmatter.name}`);
+      }
+    }
+
+    suites.push({
+      name: entry.name,
+      description: `${origins[0]} Skill 套件，包含 ${members.length} 个子 Skill。`,
+      source,
+      members
+    });
+  }
+
+  return suites.sort((left, right) => left.name.localeCompare(right.name));
+}
+
 async function scanProfiles() {
   const profiles = [];
   const ids = new Set();
@@ -143,15 +185,15 @@ async function writeAtomic(content) {
 }
 
 async function main() {
-  const [skills, profiles] = await Promise.all([scanSkills(), scanProfiles()]);
-  const registry = { repository, skills, profiles };
+  const [skills, suites, profiles] = await Promise.all([scanSkills(), scanSuites(), scanProfiles()]);
+  const registry = { repository, skills, suites, profiles };
   const serialized = JSON.stringify(registry, null, 2)
     .replace(/\u2028/g, "\\u2028")
     .replace(/\u2029/g, "\\u2029");
   const content = `// 此文件由 scripts/build-registry.mjs 自动生成，请勿手工修改。\nglobalThis.SKILL_REGISTRY = ${serialized};\n`;
   const changed = await writeAtomic(content);
 
-  console.log(`registry: ${skills.length} skills, ${profiles.length} profiles`);
+  console.log(`registry: ${skills.length} skills, ${suites.length} suites, ${profiles.length} profiles`);
   console.log(`registry-data.js: ${changed ? "updated" : "unchanged"}`);
 }
 

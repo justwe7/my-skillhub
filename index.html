@@ -529,6 +529,10 @@
         : { source: item.source, link: installTargets[key].profileFile };
     }
 
+    function isSuite(item) {
+      return Array.isArray(item.members);
+    }
+
     function parentDir(filePath) {
       const parts = filePath.split("/");
       parts.pop();
@@ -547,6 +551,42 @@
           `ln -sfn "${absolute(target.source)}" "${target.link}"`
         ].join("\n");
       }).join("\n\n");
+    }
+
+    function commandForSuite(suite) {
+      const keys = targetKeys();
+      const rows = keys.flatMap((key) => suite.members.map((member) => ({
+        source: absolute(`${suite.source}/${member}`),
+        target: `${installTargets[key].directory}/${member}`
+      })));
+      const directories = [...new Set(keys.map((key) => installTargets[key].directory))];
+      const checks = rows.flatMap(({ source, target }) => {
+        const quotedSource = shellQuote(source);
+        const quotedTarget = shellQuote(target);
+        return [
+          `if [ -e ${quotedTarget} ] || [ -L ${quotedTarget} ]; then`,
+          `  if [ ! -L ${quotedTarget} ] || [ "$(readlink ${quotedTarget})" != ${quotedSource} ]; then`,
+          `    echo "冲突：${target} 已存在且不是预期软链接。"`,
+          "    conflict=1",
+          "  fi",
+          "fi"
+        ];
+      });
+      const links = rows.map(({ source, target }) =>
+        `  ln -sfn ${shellQuote(source)} ${shellQuote(target)}`
+      );
+
+      return [
+        ...directories.map((directory) => `mkdir -p ${shellQuote(directory)}`),
+        "conflict=0",
+        ...checks,
+        'if [ "$conflict" -eq 0 ]; then',
+        ...links,
+        `  echo "已启用套件 ${suite.name}：${suite.members.length} 个子 Skill。"`,
+        "else",
+        '  echo "存在冲突，未创建任何套件软链接。"',
+        "fi"
+      ].join("\n");
     }
 
     function commandForProfile(profile) {
@@ -593,7 +633,8 @@
     }
 
     function commandFor(item) {
-      return state.view === "skills" ? commandForSkill(item) : commandForProfile(item);
+      if (state.view === "profiles") return commandForProfile(item);
+      return isSuite(item) ? commandForSuite(item) : commandForSkill(item);
     }
 
     function promptForSkill(skill) {
@@ -603,6 +644,14 @@
         return `- ${installTargets[key].label}: 将 ${absolute(target.source)} 软链接到当前项目的 ${target.link}`;
       }).join("\n");
       return `请在当前项目启用 Skill \`${skill.name}\`，目标是 ${labels}。\n\n要求：\n${lines}\n\n只创建必要目录和软链接；如果目标路径已经存在且不是软链接，请先说明冲突，不要删除真实目录。如果因为沙箱限制无法创建指向项目外源目录的软链接，请按相同源路径和目标路径申请提升权限重试，不要改成复制 Skill 内容。\n\n创建完成后请验证是否可行：检查目标路径存在、目标路径是软链接、软链接指向上面的源目录，并确认通过目标路径可以读取到 SKILL.md。最后简要报告验证结果。`;
+    }
+
+    function promptForSuite(suite) {
+      const labels = targetKeys().map((key) => installTargets[key].label).join(" 和 ");
+      const lines = targetKeys().map((key) =>
+        `- ${installTargets[key].label}: 将 ${absolute(suite.source)} 下的 ${suite.members.length} 个子 Skill 分别软链接到当前项目的 ${installTargets[key].directory}/<skill-name>`
+      ).join("\n");
+      return `请在当前项目启用 Skill 套件 \`${suite.name}\`，目标是 ${labels}。\n\n要求：\n${lines}\n\n套件必须作为一个管理单位处理，但安装时逐个创建子 Skill 软链接；不要把整个 skills 容器链接到项目。开始前先预检全部目标：如果任一目标已存在且不是指向预期源目录的软链接，请报告冲突并且不要创建任何新链接。不要删除或覆盖真实目录。如果因为沙箱限制无法创建指向项目外源目录的软链接，请按相同源路径和目标路径申请提升权限重试，不要改成复制 Skill 内容。\n\n完成后验证全部 ${suite.members.length} 个目标都存在、都是软链接、指向 ${absolute(suite.source)} 下的对应子目录，并确认每个目标都能读取 SKILL.md。最后简要报告验证结果。`;
     }
 
     function promptForProfile(profile) {
@@ -638,7 +687,8 @@
     }
 
     function promptFor(item) {
-      return state.view === "skills" ? promptForSkill(item) : promptForProfile(item);
+      if (state.view === "profiles") return promptForProfile(item);
+      return isSuite(item) ? promptForSuite(item) : promptForSkill(item);
     }
 
     function showToast(message) {
@@ -688,7 +738,7 @@
 
     function activeCollection() {
       return state.view === "skills"
-        ? (state.registry.skills || [])
+        ? [...(state.registry.skills || []), ...(state.registry.suites || [])]
         : (state.registry.profiles || []);
     }
 
@@ -739,7 +789,7 @@
       els.detail.querySelector("h3").textContent = item.name;
       els.detail.querySelector("p").textContent = item.description || "无描述";
       els.detail.querySelector('[data-copy="command"]').textContent = state.view === "skills"
-        ? "复制软链命令"
+        ? (isSuite(item) ? "复制套件软链命令" : "复制软链命令")
         : ({
             copy: "复制初始化命令",
             symlink: "复制软链命令",
@@ -751,7 +801,7 @@
     }
 
     function render() {
-      els.heading.textContent = state.view === "skills" ? "选择一个 Skill" : "选择项目级 Agent";
+      els.heading.textContent = state.view === "skills" ? "选择 Skill 或套件" : "选择项目级 Agent";
       els.installModeField.hidden = state.view === "skills";
       els.total.textContent = state.items.length;
       els.visible.textContent = state.filtered.length;
