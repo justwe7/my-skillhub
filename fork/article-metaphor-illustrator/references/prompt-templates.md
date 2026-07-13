@@ -25,8 +25,8 @@ communicate through shapes, icons, alignment and connectors, include 2 to 5 exac
 按这个顺序写，每项一两个短语，总长控制在四五行以内。图片模型对前面的词权重更高，所以主体永远放最前面：
 
 ```
-[主体 + 姿态]: the recurring orange-and-cream round cat mascot performing the article-specific action
-[固定角色外形]: extremely round squat body, orange head and back, cream-white muzzle cheeks belly and front paws, small triangular ears, tiny black oval eyes and small black nose
+[主体 + 姿态]: the recurring small chibi wuxia swordsman mascot performing the article-specific action
+[固定角色外形]: compact round-headed short-bodied wuxia figure, wine-red side-swept hair covering one side of the face, small topknot with a blue band, one sharp half-lidded eye, tiny red cheek mark, dark blue short outfit, folded-arms attitude when idle, one simple sheathed sword carried diagonally on the back
 [原文指纹]: the specific object, action, or domain detail that links the image to the article
 [图型]: process diagram, architecture diagram, comparison diagram, relationship diagram, structure diagram, or conceptual illustration
 [画幅]: strict 16:9 landscape composition, not 3:2, not square, not portrait
@@ -41,7 +41,7 @@ communicate through shapes, icons, alignment and connectors, include 2 to 5 exac
 [阅读顺序]: first see X, then follow Y, finally understand Z
 [对照物]: one secondary object only if necessary
 [构图与留白]: subject placed in lower-left, the rest of the canvas left empty
-[角色比例]: the cat occupies only 6 to 10 percent of the canvas and serves as a scale reference
+[角色比例]: the wuxia mascot occupies only 6 to 10 percent of the canvas and serves as a scale reference
 [线条层级]: strong outer contours, thinner interior detail lines, no repeated sketch strokes
 [光线与色调]: implied warm daylight through sparse lines and open space, mostly monochrome
 [主色点缀]: one small warm orange accent only
@@ -55,7 +55,7 @@ communicate through shapes, icons, alignment and connectors, include 2 to 5 exac
 1. 是否出现构思卡中没有的新物件？
 2. 是否把一个关系语法变成了多个并列关系？
 3. 第一眼主语是否仍然只有一个？
-4. 橙猫动作是否仍然服务于单一命题？
+4. 侠客动作是否仍然服务于单一命题？
 5. 图型是否与构思卡一致？
 6. 是否明确写入 strict 16:9 landscape composition？
 7. 是否把超过预算的相似对象合并成集合、重叠轮廓、密度或阶段？
@@ -141,7 +141,7 @@ Optional second-level detail: [...]
 Layout: cutaway, nested containers, or layers, choose one
 ```
 
-橙猫不是必需节点。只有它能执行关键动作、指出入口或提供尺度时才使用。
+背剑侠客不是必需节点。只有它能执行关键动作、指出入口或提供尺度时才使用。
 
 提示词第一句建议使用这个结构：
 
@@ -151,10 +151,10 @@ The central recognizable article anchor is [原文指纹], clearly visible and n
 
 如果是科技、商业或产品文章，优先写清楚对象的外观和操作关系，不要只写 technology、competition、progress 这类抽象词。
 
-生成前读取 `assets/orange-cat-main-visual.png` 并把它作为角色参考图。提示词中加入：
+生成前读取 `assets/wuxia-main-visual-square.png` 并把它作为角色参考图。提示词中加入：
 
 ```
-Use the provided orange cat image as the strict character reference. Preserve its extremely round squat body, orange head and back, cream-white muzzle cheeks belly and front paws, small triangular ears, tiny black oval eyes, small black nose and gentle slightly goofy expression. Adapt only the pose and action. Render it in the illustration's bold minimal line style rather than copying the thick painted texture.
+Use the provided wuxia mascot image as the strict character reference. Preserve the compact round-headed short-bodied silhouette, wine-red side-swept hair covering one side of the face, small topknot with blue band, one sharp half-lidded eye, tiny red cheek mark, dark blue short outfit, restrained confident expression, and one simple sheathed sword carried diagonally on the back. Adapt only the pose, action, and one article-specific small prop when necessary. Keep the sword secondary and sheathed unless the article explicitly requires a cutting or breaking metaphor. Render the character in the illustration's bold minimal line style rather than copying the reference image's thick outline, gradient fill, or sticker-like finish.
 ```
 
 ## 完整示例
@@ -174,7 +174,7 @@ A tiny figure seen from behind sitting at the bow of a small boat, calm water su
 ## 负面提示词（如工具支持单独填写）
 
 ```
-text, letters, words, typography, watermark, signature, border, frame, photorealistic, 3D render, watercolor wash, painterly fill, pencil shading, cross-hatching, dense sketch strokes, repeated outlines, heavy paper grain, complex texture, oversaturated colors, neon colors, busy background, realistic cat, shiba inu, fox, bear, thin cat, long-legged cat, ordinary cartoon cat, changed orange-and-cream markings
+text, letters, words, typography, watermark, signature, border, frame, photorealistic, 3D render, watercolor wash, painterly fill, pencil shading, cross-hatching, dense sketch strokes, repeated outlines, heavy paper grain, complex texture, oversaturated colors, neon colors, busy background, realistic wuxia portrait, adult body proportions, long-legged hero, fantasy game character, ornate armor, many weapons, unsheathed sword, aggressive battle pose, ninja, samurai, ordinary school cartoon character, changed wine-red hair, missing topknot, missing back sword
 ```
 
 ## 参数建议
@@ -206,9 +206,9 @@ text, letters, words, typography, watermark, signature, border, frame, photoreal
 | 线条太细太弱 | 加强 "strong confident black ink contours, bold readable silhouette, expressive line-weight variation" |
 | 画面像草稿，线条反复 | 加入 "single decisive contour lines, no repeated outlines, no dense sketch strokes" |
 | 出现水彩晕染或复杂纹理 | 加入 "no watercolor wash, no painterly fill, no pencil shading, no hatching, no heavy paper grain" |
-| 角色变成普通猫或其他动物 | 重新读取参考图，加强固定体型、橙白分区、小耳朵和面部特征，并加入 realistic cat, shiba inu, fox, thin cat 等负词 |
-| 角色太大，压过文章意象 | 加入 "the cat occupies only 6 to 10 percent of the canvas, scale reference rather than focal point"，并把角色放在角落或路径起点 |
-| 角色过度卖萌 | 强调 "gentle slightly goofy expression, restrained editorial mood, action serves the article, not a cute sticker" |
+| 角色变成写实武侠或游戏立绘 | 重新读取参考图，加强圆头短身、酒红侧分刘海、蓝色束发、单眼斜睨、深蓝短装和背后入鞘宝剑，并加入 realistic wuxia portrait, adult body proportions, fantasy game character, ornate armor 等负词 |
+| 角色太大，压过文章意象 | 加入 "the wuxia mascot occupies only 6 to 10 percent of the canvas, scale reference rather than focal point"，并把角色放在角落、路径起点或关键动作旁 |
+| 角色过度战斗化 | 强调 "restrained confident expression, quiet editorial mood, sheathed sword stays secondary, action serves the article, not a battle poster" |
 | 颜色太多，削弱线稿 | 强调 "mostly monochrome black ink with one small warm accent color only" |
 | 画面太满没有留白 | 画面描述里给留白指定具体方位，如 "upper two thirds left empty" |
 | 风格很好但看不出和文章的关系 | 把原文指纹移到第一句，具体描述其形状、动作和位置，并删掉一个通用象征物 |

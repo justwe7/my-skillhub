@@ -15,7 +15,7 @@ It can visualize workflows, architectures, comparisons, relationships, and struc
 1. Finds the strongest illustration points in articles, blog posts, and long-form writing
 2. Turns workflows, architectures, comparisons, and relationships into hand-drawn explanatory visuals
 3. Preserves concrete details and key metaphors from the source instead of producing generic illustrations
-4. Uses a recurring orange-and-cream cat to keep the visual language consistent
+4. Uses a recurring sword-carrying wuxia mascot to keep the visual language consistent
 5. Produces 16:9 images ready for articles, presentations, and internal documents
 
 ## Examples
@@ -70,7 +70,7 @@ For manual installation, download the repository ZIP and extract it to `~/.codex
 
 ## Customization
 
-The default character reference is stored at `assets/orange-cat-main-visual.png`. You can replace it with your own animal character, company mascot, or personal avatar.
+The default character reference is stored at `assets/wuxia-main-visual-square.png`. You can replace it with a character, company mascot, or personal avatar that you have the right to use. A square 1:1 transparent PNG with the full character silhouette works best as the reference.
 
 ## Acknowledgements
 

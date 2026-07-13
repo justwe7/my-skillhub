@@ -32,6 +32,6 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-This repository does not include the Xiaohei character assets. Its orange cat
-mascot, article analysis workflow, diagram routing, conception card, validation
-rules and prompt system are maintained in this repository.
+This repository does not include the Xiaohei character assets. Its wuxia mascot,
+article analysis workflow, diagram routing, conception card, validation rules
+and prompt system are maintained in this repository.
