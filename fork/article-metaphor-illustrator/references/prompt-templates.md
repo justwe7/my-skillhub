@@ -8,16 +8,16 @@
 Minimalist bold-line hand-drawn editorial illustration, strong confident black ink contours with expressive variation in line weight, slightly organic hand-drawn edges, sparse thin interior detail lines, every object described with as few lines as possible, large areas of clean negative space, cream-white paper background, mostly monochrome black ink with one small warm accent color only, crisp readable silhouettes, clear information hierarchy, no watercolor wash, no pencil shading, no hatching, no heavy paper grain, no complex texture, no watermark, no border
 ```
 
-概念插图追加：
+仅当图型是 conceptual illustration 时追加：
 
 ```
 no text, no letters, no words
 ```
 
-包含流程、架构、对比、关系或结构时追加：
+包含 process diagram、architecture diagram、comparison diagram、relationship diagram 或 structure diagram 时追加：
 
 ```
-communicate through shapes, icons, alignment and connectors, no text unless a short label is explicitly required
+communicate through shapes, icons, alignment and connectors, include 2 to 5 exact short handwritten Chinese labels unless the user explicitly requested no labels
 ```
 
 ## 画面描述模板（每张图填写）
@@ -35,7 +35,7 @@ communicate through shapes, icons, alignment and connectors, no text unless a sh
 [组织规则]: sequence, layers, side-by-side comparison, network links, containment, or one conceptual relationship grammar
 [重复元素预算]: maximum repeated elements and how additional items are grouped or abstracted
 [视觉重量]: approximate canvas share of each main structure, no ordinary module above 15 percent and no core module above 20 percent
-[手写中文标签]: 2 to 5 short handwritten Chinese labels, preferably 2 to 4 characters each, placed beside their objects
+[手写中文标签]: for process, architecture, comparison, relationship, and structure diagrams, include 2 to 5 exact short handwritten Chinese labels, preferably 2 to 4 characters each, placed beside their objects; for conceptual illustration, write no text
 [标签语义]: black for object names, orange for main path, red for problems, blue for secondary context; use black plus only one functional color by default
 [变化线]: the path, distance, split, size change, overlap, or direction that carries the relationship
 [阅读顺序]: first see X, then follow Y, finally understand Z
@@ -60,7 +60,7 @@ communicate through shapes, icons, alignment and connectors, no text unless a sh
 6. 是否明确写入 strict 16:9 landscape composition？
 7. 是否把超过预算的相似对象合并成集合、重叠轮廓、密度或阶段？
 8. 是否限制了单个模块的面积和细节重量？
-9. 是否列出了需要准确生成的手写中文标签？
+9. 如果是流程、架构、对比、关系或结构图，是否列出了需要准确生成的手写中文标签？如果是概念插图，是否没有使用任何文字？
 10. 标签颜色是否服务语义而不是装饰？
 
 任一答案不符合，先改提示词，不要直接生成。
@@ -73,7 +73,7 @@ Maintain balanced visual weight. No ordinary module should occupy more than 15 p
 The complete core composition should occupy roughly 40 to 60 percent of the canvas. Avoid a PowerPoint-like grid, repeated rounded boxes, uniform arrows, and any diagram-type title in the upper-left.
 ```
 
-需要标签时追加：
+结构型图默认追加。只有用户明确要求无文字、纯图标或不要标签时才跳过：
 
 ```text
 Include only these exact short Chinese labels in a clear natural handwritten style: [逐项列出]. Each label stays close to its object. No additional text. Render every Chinese character exactly as provided.
