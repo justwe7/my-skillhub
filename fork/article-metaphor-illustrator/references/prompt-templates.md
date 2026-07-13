@@ -26,7 +26,7 @@ communicate through shapes, icons, alignment and connectors, include 2 to 5 exac
 
 ```
 [主体 + 姿态]: the recurring chibi Chinese young wuxia swordsman mascot performing the article-specific action
-[固定角色外形]: large head and small agile body, deep rose-red voluminous hair, asymmetric long bangs covering the image-left eye, round topknot tied with a blue ribbon, one visible narrow blue eye with a calm confident slightly unruly expression, simplified nose and mouth, red circular cheek mark, dark blue Chinese wuxia outfit with crossed collar short top belt loose cropped pants leggings cloth shoes, deep rose wrist wraps, one Chinese short sword at the back or waist with a deep rose wrapped handle and subtle gold guard detail
+[固定角色外形]: large head and small agile body, near-black dark burgundy long hair with natural layers and subtle dark red highlights, asymmetric long bangs covering one eye, high back-tied hair with a dark blue ribbon, one visible narrow gray-blue eye with a calm confident slightly unruly expression, simplified nose and mouth, two dark cinnabar diagonal marks on the visible cheek, deep indigo navy and gray-blue Chinese wuxia outfit with crossed collar short top belt loose cropped pants leggings and cloth shoes, dark blue wrist wraps, one Chinese short sword with a brown-gold tassel
 [原文指纹]: the specific object, action, or domain detail that links the image to the article
 [图型]: process diagram, architecture diagram, comparison diagram, relationship diagram, structure diagram, or conceptual illustration
 [画幅]: strict 16:9 landscape composition, not 3:2, not square, not portrait
@@ -151,10 +151,10 @@ The central recognizable article anchor is [原文指纹], clearly visible and n
 
 如果是科技、商业或产品文章，优先写清楚对象的外观和操作关系，不要只写 technology、competition、progress 这类抽象词。
 
-生成前读取 `assets/wuxia-main-visual.png` 并把它作为角色参考图。提示词中加入：
+生成前读取 `assets/wuxia-visual.png` 并把它作为角色参考图。提示词中加入：
 
 ```
-Use the provided wuxia mascot image as the strict character reference. Preserve the chibi Chinese young swordsman identity: large head and small agile body, deep rose-red voluminous hair, asymmetric long bangs covering the image-left eye, round topknot tied with a blue ribbon, one visible narrow blue eye with a calm confident slightly unruly expression, simplified nose and mouth, red circular cheek mark, dark blue Chinese wuxia outfit with crossed collar short top belt loose cropped pants leggings cloth shoes, deep rose wrist wraps, and one Chinese short sword at the back or waist with a deep rose wrapped handle and subtle gold guard detail. Adapt the pose, action, view angle, hand-held object and scene to the article. The character may run, jump, read, think, observe, interact with article objects, draw the sword or fight only when the article's metaphor calls for it. Keep the article anchor and information structure more important than the character pose. Render it in the illustration's minimalist bold-line hand-drawn doodle style with controlled hand-drawn line texture on strokes only, not copying the reference image's crayon grain, chaotic sketch lines, or heavy smudged fill. Prefer a clean white background rather than a warm paper tint.
+Use the provided wuxia mascot image as the strict character reference for body shape, hairstyle, clothing and color palette. Preserve the chibi Chinese young swordsman identity: large head and small agile body, handsome calm confident and free-spirited rather than babyish or cute, near-black dark burgundy long hair with natural layers and subtle dark red highlights, asymmetric long bangs covering one eye, high back-tied hair with a dark blue ribbon, one visible narrow gray-blue eye, simplified nose and mouth, two dark cinnabar diagonal marks on the visible cheek, deep indigo navy and gray-blue Chinese wuxia outfit with crossed collar short top belt loose cropped pants leggings and cloth shoes, dark blue wrist wraps, and one Chinese short sword with a brown-gold tassel. Adapt the pose, action, view angle, expression, prop and scene to the article. The character may run, jump, draw the sword, read, think, observe, or interact with article objects. Keep the article anchor and information structure more important than the character pose. Render it in the illustration's minimalist bold-line hand-drawn doodle style with clear silhouettes, simplified flat color shapes, and moderate hand-drawn texture. Prefer a clean white background; article illustrations may include a simple scene, but it must not overpower the article anchor.
 ```
 
 ## 完整示例
@@ -174,7 +174,7 @@ A tiny figure seen from behind sitting at the bow of a small boat, calm water su
 ## 负面提示词（如工具支持单独填写）
 
 ```
-text, letters, words, typography, watermark, signature, border, frame, photorealistic, 3D render, watercolor wash, painterly fill, pencil shading, cross-hatching, dense sketch strokes, repeated outlines, heavy paper grain, complex texture, oversaturated colors, neon colors, busy background, realistic wuxia portrait, adult body proportions, long-legged hero, fantasy game character, ornate armor, many weapons, gratuitous battle poster pose, ninja, samurai, modern clothing, animal ears, animal tail, animal character, ordinary school cartoon character, baby-like cute eyes, exaggerated wink, changed deep rose-red hair, missing asymmetric bangs, missing blue topknot ribbon, missing red cheek mark, missing short sword
+text, letters, words, typography, watermark, signature, border, frame, photorealistic, 3D render, watercolor wash, painterly fill, pencil shading, cross-hatching, dense sketch strokes, repeated outlines, heavy paper grain, complex texture, oversaturated colors, neon colors, busy background, realistic wuxia portrait, adult body proportions, long-legged hero, fantasy game character, ornate armor, many weapons, gratuitous battle poster pose, ninja, samurai, modern clothing, other profession, ordinary school cartoon character, baby-like big round eyes, exaggerated blush, cute wink, cute expression, katana, Japanese samurai sword
 ```
 
 ## 参数建议
@@ -206,7 +206,7 @@ text, letters, words, typography, watermark, signature, border, frame, photoreal
 | 线条太细太弱 | 加强 "strong confident black ink contours, bold readable silhouette, expressive line-weight variation" |
 | 画面像草稿，线条反复 | 加入 "single decisive contour lines, no repeated outlines, no dense sketch strokes" |
 | 出现水彩晕染或复杂纹理 | 加入 "no watercolor wash, no painterly fill, no pencil shading, no hatching, no heavy paper grain" |
-| 角色变成写实武侠或游戏立绘 | 重新读取参考图，加强 Q 版少年比例、深玫红不对称长刘海、蓝色发带发髻、单只细长蓝眼、红色脸颊印记、深蓝中式短装、深玫红护腕和中式短剑，并加入 realistic wuxia portrait, adult body proportions, fantasy game character, ornate armor 等负词 |
+| 角色变成写实武侠或游戏立绘 | 重新读取参考图，加强 Q 版少年比例、近黑深酒红长发、不对称长刘海、深蓝发带高束发、单只细长灰蓝眼、暗朱红双斜纹、深靛蓝/藏蓝/灰蓝中式短装、深蓝护腕和棕金流苏中式短剑，并加入 realistic wuxia portrait, adult body proportions, fantasy game character, ornate armor 等负词 |
 | 角色太大，压过文章意象 | 加入 "the wuxia mascot occupies only 6 to 10 percent of the canvas, scale reference rather than focal point"，并把角色放在角落、路径起点或关键动作旁 |
 | 角色过度战斗化 | 强调 "calm confident editorial mood, sword action appears only when the article metaphor requires it, action serves the article, not a battle poster" |
 | 颜色太多，削弱线稿 | 强调 "mostly monochrome black ink with one small warm accent color only" |

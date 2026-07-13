@@ -70,7 +70,7 @@ For manual installation, download the repository ZIP and extract it to `~/.codex
 
 ## Customization
 
-The default character reference is stored at `assets/wuxia-main-visual.png`. You can replace it with a character, company mascot, or personal avatar that you have the right to use. The reference should clearly show the full character silhouette and key identifying traits.
+The default character reference is stored at `assets/wuxia-visual.png`. You can replace it with a character, company mascot, or personal avatar that you have the right to use. The reference should clearly show the full character silhouette and key identifying traits.
 
 ## Acknowledgements
 
