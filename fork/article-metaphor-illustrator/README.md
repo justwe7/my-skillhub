@@ -6,10 +6,12 @@
 
 默认主视觉角色是 `assets/wuxia-visual.png` 中的侠客。你可以替换成自己的角色、公司 IP 或个人头像，让整套配图保持一致的视觉主题。
 
-![ip](wuxia-visual.png)
-
 
 ![文章配图示例](examples/02-PNG转WebP发布.webp)
+
+
+![文章配图示例](examples/03-笔记配图六步流程.webp)
+
 
 ## 使用
 
