@@ -13,6 +13,11 @@ globalThis.SKILL_REGISTRY = {
       "source": "fork/article-metaphor-illustrator"
     },
     {
+      "name": "frontend-guide",
+      "description": "Vue、React 与 Node.js（含 NestJS）的代码规范。用于新项目初始化、现有项目维护与代码审查，统一目录职责、组件写法、命名、CSS 顺序和 API 边界；按本次改动渐进补齐，不自动重构旧项目。",
+      "source": "mine/frontend-guide"
+    },
+    {
       "name": "git-commit-message-generator",
       "description": "生成符合约定式提交（Conventional Commits）的 Git 提交信息（如 `feat: xxx`）。",
       "source": "mine/git-commit-message-generator"
