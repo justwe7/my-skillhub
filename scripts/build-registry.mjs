@@ -141,31 +141,6 @@ async function scanSuites() {
   return suites.sort((left, right) => left.name.localeCompare(right.name));
 }
 
-async function scanProfiles() {
-  const profiles = [];
-  const ids = new Set();
-  const entries = await readdir(path.join(repository, "profiles"), { withFileTypes: true });
-
-  for (const entry of entries.filter((item) => item.isDirectory())) {
-    const profileFile = `profiles/${entry.name}/profile.json`;
-    const absoluteProfileFile = path.join(repository, profileFile);
-    if (!(await exists(absoluteProfileFile))) continue;
-
-    const profile = await readJson(absoluteProfileFile);
-    for (const field of ["id", "name", "description"]) {
-      if (!profile[field]) fail(`${profileFile} 缺少 ${field}`);
-    }
-    if (ids.has(profile.id)) fail(`Profile id 重复：${profile.id}`);
-    ids.add(profile.id);
-
-    const source = `profiles/${entry.name}/AGENTS.md`;
-    if (!(await exists(path.join(repository, source)))) fail(`${source} 不存在`);
-    profiles.push({ id: profile.id, name: profile.name, description: profile.description, source });
-  }
-
-  return profiles.sort((left, right) => left.name.localeCompare(right.name));
-}
-
 async function writeAtomic(content) {
   const current = await readFile(outputPath, "utf8").catch((error) => {
     if (error.code === "ENOENT") return null;
@@ -185,15 +160,15 @@ async function writeAtomic(content) {
 }
 
 async function main() {
-  const [skills, suites, profiles] = await Promise.all([scanSkills(), scanSuites(), scanProfiles()]);
-  const registry = { repository, skills, suites, profiles };
+  const [skills, suites] = await Promise.all([scanSkills(), scanSuites()]);
+  const registry = { repository, skills, suites };
   const serialized = JSON.stringify(registry, null, 2)
     .replace(/\u2028/g, "\\u2028")
     .replace(/\u2029/g, "\\u2029");
   const content = `// 此文件由 scripts/build-registry.mjs 自动生成，请勿手工修改。\nglobalThis.SKILL_REGISTRY = ${serialized};\n`;
   const changed = await writeAtomic(content);
 
-  console.log(`registry: ${skills.length} skills, ${suites.length} suites, ${profiles.length} profiles`);
+  console.log(`registry: ${skills.length} skills, ${suites.length} suites`);
   console.log(`registry-data.js: ${changed ? "updated" : "unchanged"}`);
 }
 

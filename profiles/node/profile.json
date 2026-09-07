@@ -1,5 +1,0 @@
-{
-  "id": "node",
-  "name": "Node 项目 Agent",
-  "description": "适用于 Node.js 后端或工具项目的项目级 Agent 文案，覆盖模块边界、错误处理、配置、测试和构建验证。"
-}

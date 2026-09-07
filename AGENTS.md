@@ -1,6 +1,6 @@
 # Agent 维护规则
 
-本仓库用于集中管理 Skills 和项目级 Agent 文案。Agent 的目标是维护源目录和索引配置，通过统一生成脚本产出页面数据，让具体项目通过软链接启用需要的 Skill，或通过复制/软链接初始化项目级 Agent 文案。
+本仓库用于集中管理 Skills 和全局 Agent 文案。Agent 的目标是维护源目录和索引配置，通过统一生成脚本产出页面数据，让具体项目通过软链接启用需要的 Skill；电脑级 Codex 和 Claude Code 规则统一软链接到 `profiles/AGENTS.md`。
 
 ## 搜索上下文
 
@@ -14,11 +14,11 @@
 - `fork/`：Fork 后维护的第三方 Skills，可以本地修改、提交、提 PR。
 - `mine/`：用户自己编写和维护的 Skills。
 - `npx/`：npx 安装器生成的 Skill 套件。页面按套件显示，项目启用时展开为多个子 Skill 软链接。
-- `profiles/`：项目级 Agent 文案模板，例如前端、Flutter、Node。
+- `profiles/`：全局 Agent 文案，唯一源文件为 `AGENTS.md`。
 
 个人维护的单个 Skill 来自 `fork/*/SKILL.md` 和 `mine/*/SKILL.md`；npx 套件来自 `npx/*/skills-lock.json`。单个 Skill 优先从 `SKILL.md` frontmatter 读取 `name` 和 `description`。
 
-项目级 Agent 文案不是 Skill。它用于初始化项目根目录的 `AGENTS.md` 和 `CLAUDE.md`，默认安装方式是复制初始化，可选整文件软链或本地引用。
+全局 Agent 文案不是 Skill。`profiles/AGENTS.md` 是 Codex 和 Claude Code 的共同源文件，电脑全局的 `AGENTS.md` 与 `CLAUDE.md` 都软链接到它。
 
 ## Registry 数据
 
@@ -28,9 +28,9 @@
 node scripts/build-registry.mjs
 ```
 
-生成数据只包含仓库路径、`skills[]`、`suites[]` 和 `profiles[]`。条目只保留名称、描述及安装必需的数据；Suite 额外保留子 Skill 名称列表，Profile 额外保留内部 id。不要生成 tags、provider、来源统计、字段说明或其他展示元数据。
+生成数据只包含仓库路径、`skills[]` 和 `suites[]`。条目只保留名称、描述及安装必需的数据；Suite 额外保留子 Skill 名称列表。不要生成 tags、provider、来源统计、字段说明或其他展示元数据。
 
-页面通过经典脚本读取 `registry-data.js`，以支持直接通过 `file://` 打开 `index.html`。不要把 Skill 或 Profile 清单硬编码进 HTML。
+页面通过经典脚本读取 `registry-data.js`，以支持直接通过 `file://` 打开 `index.html`。不要把 Skill 清单硬编码进 HTML。
 
 ## 新增或更新 Skill 的流程
 
@@ -42,12 +42,12 @@ node scripts/build-registry.mjs
 6. 检查生成数据中的 Skill 数量与实际可安装 Skill 数一致。
 7. 如修改页面，确认直接通过 `file://` 打开 `index.html` 时能读取 `registry-data.js`。
 
-## 新增或更新 Project Agent Profile 的流程
+## 维护全局 Agent 文案
 
-1. 在 `profiles/<profile-id>/` 下维护 `profile.json` 和 `AGENTS.md`。
-2. `profile.json` 只维护 `id`、`name`、`description`。
-3. 运行 `node scripts/build-registry.mjs`，把 profile 写入 `registry-data.js` 的 `profiles[]`。
-4. 检查页面 `Project Agents` 视图能搜索、查看、复制提示词和命令。
+1. 只在 `profiles/AGENTS.md` 维护跨项目、长期有效的全局规则。
+2. Codex 全局 `AGENTS.md` 和 Claude Code 全局 `CLAUDE.md` 都软链接到该文件。
+3. 修改全局文案不需要运行 `node scripts/build-registry.mjs`，也不会写入页面 Registry。
+4. 修改后检查两个全局入口都是软链接，并且可以读取 `profiles/AGENTS.md`。
 
 ## 新增或更新 Skill Suite 的流程
 
@@ -64,9 +64,9 @@ node scripts/build-registry.mjs
 - `fork/*/SKILL.md`：每个目录作为一个个人维护 Skill。
 - `mine/*/SKILL.md`：每个目录作为一个个人维护 Skill。
 - `npx/*/skills-lock.json`：每个目录作为一个 Skill Suite，成员源目录固定为该套件的 `.agents/skills/`。
-- `profiles/*/profile.json`：每个目录作为一个项目级 Agent Profile。
+- `profiles/AGENTS.md`：电脑全局 Agent 文案的唯一源文件，不进入 Registry。
 
-生成入口固定为 `node scripts/build-registry.mjs`。不要让 Agent 临时拼装或零散修改生成结果。脚本会校验 Skill/Profile 名称、描述、重复 id 和源文件存在性。
+生成入口固定为 `node scripts/build-registry.mjs`。不要让 Agent 临时拼装或零散修改生成结果。脚本会校验 Skill 名称、描述、重复名称和源文件存在性。
 
 不要把 `npx/` 下的每个 `SKILL.md` 拆成独立页面条目，也不要把整个 `.agents/skills` 容器链接到项目。套件是页面管理单位，子 Skill 才是 Agent 文件系统中的安装单位。
 
@@ -104,75 +104,36 @@ ln -sfn "<repo>/<source-path>" ".claude/skills/<skill-name>"
 
 完成后向用户简要报告验证结果。
 
-## 项目级 Agent 文案安装规则
+## 全局 Agent 文案软链规则
 
-项目根目录中的默认目标路径：
+唯一源文件：`profiles/AGENTS.md`。
 
-- Codex：`AGENTS.md`
-- Claude Code：`CLAUDE.md`
+电脑全局入口：
 
-复制初始化命令模板：
+- Codex：`$HOME/.codex/AGENTS.md`
+- Claude Code：`$HOME/.claude/CLAUDE.md`
+
+初始化或修复软链时使用：
 
 ```sh
-if [ -e "AGENTS.md" ]; then
-  echo "冲突：AGENTS.md 已存在，请先人工合并；未覆盖。"
-else
-  cp "<repo>/profiles/<profile>/AGENTS.md" "AGENTS.md"
+mkdir -p "$HOME/.codex" "$HOME/.claude"
+source="<repo>/profiles/AGENTS.md"
+conflict=0
+for target in "$HOME/.codex/AGENTS.md" "$HOME/.claude/CLAUDE.md"; do
+  if [ -e "$target" ] && [ ! -L "$target" ]; then
+    echo "冲突：$target 已存在且不是软链接。"
+    conflict=1
+  fi
+done
+if [ "$conflict" -eq 0 ]; then
+  ln -sfn "$source" "$HOME/.codex/AGENTS.md"
+  ln -sfn "$source" "$HOME/.claude/CLAUDE.md"
 fi
 ```
 
-整文件软链命令模板：
+如果目标已经是普通文件，不要覆盖，先说明冲突并让用户人工合并或备份。创建后必须验证两个目标存在、都是软链接、指向 `profiles/AGENTS.md`，并且通过两个目标都可以读取内容。
 
-```sh
-if [ -e "AGENTS.md" ] && [ ! -L "AGENTS.md" ]; then
-  echo "冲突：AGENTS.md 已存在且不是软链接，请先人工合并。"
-else
-  ln -sfn "<repo>/profiles/<profile>/AGENTS.md" "AGENTS.md"
-fi
-```
-
-本地引用命令模板：
-
-```sh
-mkdir -p .agent-profiles
-ln -sfn "<repo>/profiles/<profile>/AGENTS.md" ".agent-profiles/<profile>.agents.md"
-if [ -e "AGENTS.md" ]; then
-  cat > "AGENTS.md.profile-reference.<profile>.md" <<'EOF'
-# Project Agent Rules
-
-本项目使用共享项目级 Agent 规则。开始任何任务前，必须读取：
-`.agent-profiles/<profile>.agents.md`
-
-## Project Overrides
-
-- 在这里补充本项目专属规则。
-EOF
-  echo "冲突：AGENTS.md 已存在，未覆盖。请把 AGENTS.md.profile-reference.<profile>.md 中的引用段落合并进 AGENTS.md。"
-else
-  cat > "AGENTS.md" <<'EOF'
-# Project Agent Rules
-
-本项目使用共享项目级 Agent 规则。开始任何任务前，必须读取：
-`.agent-profiles/<profile>.agents.md`
-
-## Project Overrides
-
-- 在这里补充本项目专属规则。
-EOF
-fi
-```
-
-复制模式下，如果目标文件已经存在，不要覆盖；先说明冲突并给出合并建议。整文件软链模式下，如果目标路径已经存在且不是软链接，不要删除真实文件。本地引用模式下，如果 `AGENTS.md` 或 `CLAUDE.md` 已存在，只补充引用说明或生成待合并文件，不要覆盖已有项目级规则。
-
-创建后必须验证：
-
-- 目标文件存在。
-- 目标文件内容可读取。
-- 复制模式下，目标文件包含对应项目级 Agent 规则标题。
-- 整文件软链模式下，目标路径是软链接并指向预期源文件。
-- 本地引用模式下，`.agent-profiles/<profile>.agents.md` 存在、是软链接、指向预期源文件，且项目级 `AGENTS.md` 或 `CLAUDE.md` 包含读取该本地引用文件的说明。
-
-完成后向用户简要报告验证结果。
+全局文案不进入 Registry，不需要运行生成脚本。修改 `profiles/AGENTS.md` 后，两个软链接会直接读取最新内容。
 
 ## 修改约束
 
@@ -180,6 +141,6 @@ fi
 - 不要手工修改 `registry-data.js`；应运行 `node scripts/build-registry.mjs` 重新生成。
 - 不要把页面做成依赖构建工具的应用；保持本地静态 HTML 即可。
 - 不要把仓库内 Skill 复制到具体项目；项目只创建软链接。
-- 项目级 Agent 文案默认复制初始化；用户选择本地引用时只创建引用文件软链并补充项目级说明；只有用户明确选择整文件软链时才把 `AGENTS.md` 或 `CLAUDE.md` 本身做成软链接。
+- 全局 Agent 文案只维护 `profiles/AGENTS.md`；Codex 和 Claude Code 的全局入口都软链接到该文件。
 - `npx/` 套件只按 Suite 写入 Registry，不生成子 Skill 页面条目。
 - 遇到用户已有改动，不要回滚；只处理本任务相关文件。

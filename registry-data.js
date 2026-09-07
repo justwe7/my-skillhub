@@ -77,25 +77,5 @@ globalThis.SKILL_REGISTRY = {
         "writing-great-skills"
       ]
     }
-  ],
-  "profiles": [
-    {
-      "id": "flutter",
-      "name": "Flutter 项目 Agent",
-      "description": "适用于 Flutter App 项目的项目级 Agent 文案，覆盖目录约定、状态管理、Widget 组织、国际化、测试和构建验证。",
-      "source": "profiles/flutter/AGENTS.md"
-    },
-    {
-      "id": "node",
-      "name": "Node 项目 Agent",
-      "description": "适用于 Node.js 后端或工具项目的项目级 Agent 文案，覆盖模块边界、错误处理、配置、测试和构建验证。",
-      "source": "profiles/node/AGENTS.md"
-    },
-    {
-      "id": "frontend",
-      "name": "前端项目 Agent",
-      "description": "适用于 Web 前端项目的项目级 Agent 文案，覆盖 UI 实现、组件边界、样式约定、可访问性和验证要求。",
-      "source": "profiles/frontend/AGENTS.md"
-    }
   ]
 };
