@@ -1,6 +1,6 @@
 # Agent 维护规则
 
-本仓库用于集中管理 Skills 和全局 Agent 文案。Agent 的目标是维护源目录和索引配置，通过统一生成脚本产出页面数据，让具体项目通过软链接启用需要的 Skill；电脑级 Codex 和 Claude Code 规则统一软链接到 `profiles/AGENTS.md`。
+本仓库只维护个人编写、个人定制的 Skills 和全局 Agent 文案。每个 Skill 在本机只保留一份实际使用的内容，Agent 和项目通过软链接共用。第三方原版交给安装器全局管理，不再由本仓库索引或二次分发。
 
 ## 搜索上下文
 
@@ -10,13 +10,12 @@
 
 ## 目录规则
 
-- `upstream/`：第三方原版 Skills，只更新，不直接修改。
 - `fork/`：Fork 后维护的第三方 Skills，可以本地修改、提交、提 PR。
 - `mine/`：用户自己编写和维护的 Skills。
-- `npx/`：npx 安装器生成的 Skill 套件。页面按套件显示，项目启用时展开为多个子 Skill 软链接。
 - `profiles/`：全局 Agent 文案，唯一源文件为 `AGENTS.md`。
+- `vendor/`：离线查阅页所需的固定版本依赖，保留许可证与来源。
 
-个人维护的单个 Skill 来自 `fork/*/SKILL.md` 和 `mine/*/SKILL.md`；npx 套件来自 `npx/*/skills-lock.json`。单个 Skill 优先从 `SKILL.md` frontmatter 读取 `name` 和 `description`。
+个人维护的 Skill 来自 `fork/*/SKILL.md` 和 `mine/*/SKILL.md`。名称和描述从 `SKILL.md` frontmatter 读取；文档内容来自各 Skill 目录中的 Markdown 文件，不维护第二份摘要。
 
 全局 Agent 文案不是 Skill。`profiles/AGENTS.md` 是 Codex 和 Claude Code 的共同源文件，电脑全局的 `AGENTS.md` 与 `CLAUDE.md` 都软链接到它。
 
@@ -28,7 +27,7 @@
 node scripts/build-registry.mjs
 ```
 
-生成数据只包含仓库路径、`skills[]` 和 `suites[]`。条目只保留名称、描述及安装必需的数据；Suite 额外保留子 Skill 名称列表。不要生成 tags、provider、来源统计、字段说明或其他展示元数据。
+生成数据包含仓库路径、`skills[]` 和仓库维护说明 `guides[]`。Skill 保留名称、描述、源路径及查阅所需的 `documents[]`（相对仓库路径、Markdown 原文）。不生成套件、标签、来源统计或手写摘要。全局 Agent 文案不进入生成数据，页面提供原文件入口。
 
 页面通过经典脚本读取 `registry-data.js`，以支持直接通过 `file://` 打开 `index.html`。不要把 Skill 清单硬编码进 HTML。
 
@@ -49,13 +48,13 @@ node scripts/build-registry.mjs
 3. 修改全局文案不需要运行 `node scripts/build-registry.mjs`，也不会写入页面 Registry。
 4. 修改后检查两个全局入口都是软链接，并且可以读取 `profiles/AGENTS.md`。
 
-## 新增或更新 Skill Suite 的流程
+## 第三方原版的边界
 
-1. 把 npx 安装结果放在 `npx/<suite-name>/`，保留 `skills-lock.json` 和 `.agents/skills/`。
-2. 更新动作由用户自行执行和确认；本仓库不自动联网更新第三方套件。
-3. 运行 `node scripts/build-registry.mjs`。生成器从 `skills-lock.json` 读取成员，并校验 `.agents/skills/<member>/SKILL.md` 存在且名称一致。
-4. 页面只显示一个 Suite 条目，不把成员拆成独立卡片。
-5. 项目启用 Suite 时，以 `.agents/skills` 为 canonical 源，将全部成员逐个软链接到目标 Agent 的 skills 目录。
+- 第三方原版使用 `npx skills` 全局安装，选择 Symlink，让多个 Agent 共用安装器保存的内容。具体命令见 `README.md`。
+- 同一个 Skill 只使用一种安装渠道，不同时使用插件和 CLI 安装两份，也不在各项目重复安装。
+- 已有项目需要局部启用时，链接到同一份源内容；已全局启用的同名 Skill 不再建立项目入口。
+- 删除旧副本之前，先查清引用它的软链接，完成迁移并验证；删除按用户全局规则取得确认。
+- 第三方安装、更新不会由页面或生成器自动执行。不要重新引入 `npx/`、`upstream/` 或 Suite 分发逻辑。
 
 ## 生成 Registry 的当前规则
 
@@ -63,16 +62,16 @@ node scripts/build-registry.mjs
 
 - `fork/*/SKILL.md`：每个目录作为一个个人维护 Skill。
 - `mine/*/SKILL.md`：每个目录作为一个个人维护 Skill。
-- `npx/*/skills-lock.json`：每个目录作为一个 Skill Suite，成员源目录固定为该套件的 `.agents/skills/`。
+- `README.md`：查阅页中的使用与第三方维护说明。
 - `profiles/AGENTS.md`：电脑全局 Agent 文案的唯一源文件，不进入 Registry。
 
 生成入口固定为 `node scripts/build-registry.mjs`。不要让 Agent 临时拼装或零散修改生成结果。脚本会校验 Skill 名称、描述、重复名称和源文件存在性。
 
-不要把 `npx/` 下的每个 `SKILL.md` 拆成独立页面条目，也不要把整个 `.agents/skills` 容器链接到项目。套件是页面管理单位，子 Skill 才是 Agent 文件系统中的安装单位。
-
-安装 Suite 前必须预检全部目标。任一目标存在且不是指向预期源目录的软链接时，报告冲突并停止，不创建部分链接。全部无冲突后再逐个创建软链接，并验证所有目标均可读取 `SKILL.md`。
+读取 Markdown 时跳过隐藏目录、依赖和符号链接，防止把无关文件或仓库外内容写入生成数据。查阅页渲染正文、表格、代码块、目录和相对文档链接，支持名称、描述和全文搜索。保持离线静态页面；不要引入构建框架、远程字体或 CDN 运行时依赖。
 
 ## 安装软链规则
+
+个人 Skill 优先全局启用；只有需要按项目启用时才创建项目入口。两种入口都直接链接仓库中的源目录。默认全局路径为 Codex `$HOME/.agents/skills/<skill-name>`、Claude Code `$HOME/.claude/skills/<skill-name>`。若 Codex 已在兼容入口 `$HOME/.codex/skills/<skill-name>` 启用同名 Skill，沿用已有入口，不再增加重复链接。
 
 项目根目录中的目标路径：
 
@@ -91,7 +90,7 @@ mkdir -p .claude/skills
 ln -sfn "<repo>/<source-path>" ".claude/skills/<skill-name>"
 ```
 
-不要默认删除真实目录。如果目标路径已经是普通目录且不是软链接，先向用户说明冲突并询问处理方式。
+创建前预检所有目标：普通文件、普通目录或指向其他源的软链接均视为冲突；任一冲突时停止，不覆盖、不创建部分链接。不要把 `ln -sfn` 当成冲突处理方式。
 
 如果创建指向本仓库源目录的软链接时被沙箱拦截，应按相同源路径和目标路径申请提升权限重试；不要把 Skill 内容复制进项目。
 
@@ -137,10 +136,10 @@ fi
 
 ## 修改约束
 
-- 不要直接修改 `upstream/` 中的第三方原版内容。
+- 保留个人源目录中的 Skill 正文、脚本与资源，不因优化查阅页改写 Skill 内容。
 - 不要手工修改 `registry-data.js`；应运行 `node scripts/build-registry.mjs` 重新生成。
 - 不要把页面做成依赖构建工具的应用；保持本地静态 HTML 即可。
 - 不要把仓库内 Skill 复制到具体项目；项目只创建软链接。
 - 全局 Agent 文案只维护 `profiles/AGENTS.md`；Codex 和 Claude Code 的全局入口都软链接到该文件。
-- `npx/` 套件只按 Suite 写入 Registry，不生成子 Skill 页面条目。
+- 本地 Markdown 是查阅页的唯一内容源；渲染时不执行文档里的 HTML 或脚本。
 - 遇到用户已有改动，不要回滚；只处理本任务相关文件。

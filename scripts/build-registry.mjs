@@ -1,7 +1,6 @@
 #!/usr/bin/env node
 
-import { access, mkdir, readFile, readdir, rename, unlink, writeFile } from "node:fs/promises";
-import { constants } from "node:fs";
+import { lstat, mkdir, readFile, readdir, rename, unlink, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -11,23 +10,6 @@ const skillSources = ["fork", "mine"];
 
 function fail(message) {
   throw new Error(message);
-}
-
-async function exists(filePath) {
-  try {
-    await access(filePath, constants.F_OK);
-    return true;
-  } catch {
-    return false;
-  }
-}
-
-async function readJson(filePath) {
-  try {
-    return JSON.parse(await readFile(filePath, "utf8"));
-  } catch (error) {
-    fail(`无法读取 JSON：${path.relative(repository, filePath)}\n${error.message}`);
-  }
 }
 
 function yamlScalar(value) {
@@ -77,6 +59,26 @@ function parseFrontmatter(markdown, skillFile) {
   return { name, description };
 }
 
+/** 收集源目录里的 Markdown，供离线查阅；不跟随软链读取仓库外文件。 */
+async function readDocuments(directory) {
+  const entries = await readdir(path.join(repository, directory), { withFileTypes: true });
+  const documents = [];
+  for (const entry of entries) {
+    if (entry.name.startsWith(".") || ["node_modules", "vendor", "dist"].includes(entry.name)) continue;
+    const documentPath = `${directory}/${entry.name}`;
+    if (entry.isDirectory()) {
+      documents.push(...await readDocuments(documentPath));
+    } else if (entry.isFile() && entry.name.endsWith(".md")) {
+      documents.push({ path: documentPath, markdown: await readFile(path.join(repository, documentPath), "utf8") });
+    }
+  }
+  return documents.sort((left, right) => {
+    const priority = (document) => document.path === `${directory}/SKILL.md` ? 0 : 1;
+    return priority(left) - priority(right) || left.path.localeCompare(right.path);
+  });
+}
+
+/** 以个人源文件为准生成条目，同时校验名称和离线查阅内容。 */
 async function scanSkills() {
   const skills = [];
   const names = new Set();
@@ -87,58 +89,24 @@ async function scanSkills() {
       const source = `${sourceRoot}/${entry.name}`;
       const skillFile = `${source}/SKILL.md`;
       const absoluteSkillFile = path.join(repository, skillFile);
-      if (!(await exists(absoluteSkillFile))) continue;
+      const metadata = await lstat(absoluteSkillFile).catch((error) => {
+        if (error.code === "ENOENT") return null;
+        throw error;
+      });
+      if (!metadata) continue;
+      if (!metadata.isFile()) fail(`${skillFile} 必须是源目录中的普通文件`);
 
       const skill = parseFrontmatter(await readFile(absoluteSkillFile, "utf8"), skillFile);
+      if (skill.name.length > 64 || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(skill.name)) fail(`Skill 名称不合法：${skill.name}`);
       if (names.has(skill.name)) fail(`Skill 名称重复：${skill.name}`);
       names.add(skill.name);
-      skills.push({ ...skill, source });
+      const documents = await readDocuments(source);
+      if (!documents.some((document) => document.path === skillFile)) fail(`${skillFile} 必须是源目录中的普通文件`);
+      skills.push({ ...skill, source, documents });
     }
   }
 
   return skills.sort((left, right) => left.name.localeCompare(right.name));
-}
-
-async function scanSuites() {
-  const suitesRoot = path.join(repository, "npx");
-  const entries = await readdir(suitesRoot, { withFileTypes: true }).catch((error) => {
-    if (error.code === "ENOENT") return [];
-    throw error;
-  });
-  const suites = [];
-
-  for (const entry of entries.filter((item) => item.isDirectory())) {
-    const lockFile = `npx/${entry.name}/skills-lock.json`;
-    const absoluteLockFile = path.join(repository, lockFile);
-    if (!(await exists(absoluteLockFile))) continue;
-
-    const lock = await readJson(absoluteLockFile);
-    const members = Object.keys(lock.skills || {}).sort();
-    if (!members.length) fail(`${lockFile} 没有 Skill`);
-
-    const origins = [...new Set(Object.values(lock.skills).map((skill) => skill.source).filter(Boolean))];
-    if (origins.length !== 1) fail(`${lockFile} 必须只包含一个套件来源`);
-
-    const source = `npx/${entry.name}/.agents/skills`;
-    for (const member of members) {
-      const skillFile = `${source}/${member}/SKILL.md`;
-      const absoluteSkillFile = path.join(repository, skillFile);
-      if (!(await exists(absoluteSkillFile))) fail(`${skillFile} 不存在`);
-      const frontmatter = parseFrontmatter(await readFile(absoluteSkillFile, "utf8"), skillFile);
-      if (frontmatter.name !== member) {
-        fail(`${skillFile} 的 name 应为 ${member}，实际为 ${frontmatter.name}`);
-      }
-    }
-
-    suites.push({
-      name: entry.name,
-      description: `${origins[0]} Skill 套件，包含 ${members.length} 个子 Skill。`,
-      source,
-      members
-    });
-  }
-
-  return suites.sort((left, right) => left.name.localeCompare(right.name));
 }
 
 async function writeAtomic(content) {
@@ -160,15 +128,16 @@ async function writeAtomic(content) {
 }
 
 async function main() {
-  const [skills, suites] = await Promise.all([scanSkills(), scanSuites()]);
-  const registry = { repository, skills, suites };
+  const skills = await scanSkills();
+  const guides = [{ path: "README.md", markdown: await readFile(path.join(repository, "README.md"), "utf8") }];
+  const registry = { repository, skills, guides };
   const serialized = JSON.stringify(registry, null, 2)
     .replace(/\u2028/g, "\\u2028")
     .replace(/\u2029/g, "\\u2029");
   const content = `// 此文件由 scripts/build-registry.mjs 自动生成，请勿手工修改。\nglobalThis.SKILL_REGISTRY = ${serialized};\n`;
   const changed = await writeAtomic(content);
 
-  console.log(`registry: ${skills.length} skills, ${suites.length} suites`);
+  console.log(`registry: ${skills.length} skills, ${skills.reduce((count, skill) => count + skill.documents.length, 0)} documents`);
   console.log(`registry-data.js: ${changed ? "updated" : "unchanged"}`);
 }
 
