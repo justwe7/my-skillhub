@@ -76,4 +76,4 @@ function handleSelect() {
 
 ## 验证
 
-除项目测试外运行 `vue-tsc` 或项目的 Vue 类型检查命令。模板表达式、props 和 emit 类型不能只靠 ESLint 验证。
+按 [最小验证原则](../SKILL.md#完成检查) 选择检查。改变模板表达式或 props/emit 类型契约时，使用 `vue-tsc` 或项目等效命令；响应性、watch 或交互行为变化时，只验证相关行为。普通模板文案、注释或纯样式修改不因此运行类型检查与测试。

@@ -82,4 +82,4 @@ export function UserSelectButton({ userId, label, onSelect }: UserSelectButtonPr
 
 ## 验证
 
-按改动影响运行项目类型检查、相关测试，并保留 React Hooks lint。改变构建配置或 SSR/Server Components 边界时，验证相应构建或项目已有集成测试，不能只在客户端开发模式确认。
+按 [最小验证原则](../SKILL.md#完成检查) 选择检查。改变 props/Hook 类型契约时做类型检查；改变 Hook 调用结构或 Effect 依赖时使用项目已有 Hooks lint；状态或交互变化只验证相关行为。构建配置或 SSR/Server Components 边界变化时，选择相应构建或集成检查。普通文案、注释或纯样式修改不因此执行上述检查。
