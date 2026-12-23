@@ -1,6 +1,6 @@
 ---
 name: git-commit-message-generator
-description: 生成符合约定式提交（Conventional Commits）的 Git 提交信息（如 `feat: xxx`）。
+description: '生成符合约定式提交（Conventional Commits）的 Git 提交信息（如 `feat: xxx`）。'
 ---
 
 # Git 提交信息生成器（Conventional Commits）

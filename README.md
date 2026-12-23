@@ -1,6 +1,6 @@
 # 个人 Skills
 
-本机每个 Skill 只维护一份实际内容，Codex、Claude Code 和需要它的项目通过软链接共用。这个仓库保留自己编写的 Skills、自己定制的 Fork 和全局 Agent 规则；第三方原版由安装器全局管理。
+本机每个 Skill 只维护一份实际内容，Codex、Claude Code 和需要它的项目通过软链接共用。这个仓库保留自己编写的 Skills、自己定制的 Fork 和全局 Agent 规则；第三方原版不在本仓库的索引、展示和管理范围内。
 
 ## 查阅文档
 
@@ -23,11 +23,11 @@ node scripts/build-registry.mjs
 
 ## 内容放在哪里
 
-| 目录 | 内容 | 如何更新 |
-| --- | --- | --- |
-| `mine/` | 自己编写的 Skill | 修改源文件 |
-| `fork/` | 自己维护、定制的第三方 Skill | 按需合并上游变化，保留个人改动 |
-| `profiles/` | 跨项目的全局 Agent 规则 | 只修改 `profiles/AGENTS.md` |
+| 目录        | 内容                         | 如何更新                       |
+| ----------- | ---------------------------- | ------------------------------ |
+| `mine/`     | 自己编写的 Skill             | 修改源文件                     |
+| `fork/`     | 自己维护、定制的第三方 Skill | 按需合并上游变化，保留个人改动 |
+| `profiles/` | 跨项目的全局 Agent 规则      | 只修改 `profiles/AGENTS.md`    |
 
 一个 Skill 目录包含 `SKILL.md` 和它实际需要的 references、scripts、assets。名称和描述来自 frontmatter，查阅页读取目录内的 Markdown 原文，不再维护一份手写清单或摘要。
 
@@ -35,18 +35,19 @@ node scripts/build-registry.mjs
 
 常用 Skill 优先全局启用，所有项目共用。只有明确需要局部启用时才创建项目入口，已经全局启用的同名 Skill 不再重复安装。
 
-| Agent | 默认全局入口 | 项目入口 |
-| --- | --- | --- |
-| Codex | `$HOME/.agents/skills/<name>` | `.agents/skills/<name>` |
+| Agent       | 默认全局入口                  | 项目入口                |
+| ----------- | ----------------------------- | ----------------------- |
+| Codex       | `$HOME/.agents/skills/<name>` | `.agents/skills/<name>` |
 | Claude Code | `$HOME/.claude/skills/<name>` | `.claude/skills/<name>` |
 
-本机已有的 Codex Skill 若位于兼容目录 `$HOME/.codex/skills/<name>`，沿用现有入口，避免再创建一份入口。查阅页生成的全局命令会检查这一情况；第三方 CLI 的实际 Agent 路径由安装器管理。
+本机已有的 Codex Skill 若位于兼容目录 `$HOME/.codex/skills/<name>`，沿用现有入口，避免再创建一份入口。查阅页只为本仓库的个人 Skill 生成入口。
 
 在查阅页选择 Skill，展开“启用 Skill”，选择范围和 Agent，然后复制命令或提示词。命令会先预检全部目标：遇到真实目录、普通文件或指向其他源的软链时停止，不覆盖，不创建部分链接。成功后验证软链指向和 `SKILL.md` 可读性。
 
 个人 Skill 的实际内容始终在这个仓库。修改源文件后，所有软链接都指向最新文件；如果当前 Agent 会话没有识别到改动，重新开启会话。
 
-## 第三方如何维护
+## 第三方 Skill
+
 
 第三方原版使用同一个安装器全局安装，选择 **Symlink**，让多个 Agent 共用一份内容。不要在各项目独立安装同一个 Skill，也不要同时通过插件和 CLI 安装同一套内容。
 
@@ -82,6 +83,24 @@ Matt 的工程流程还要求每个项目运行一次 `setup-matt-pocock-skills`
 
 参考：[Skills CLI 安装与更新](https://github.com/vercel-labs/skills) 、[Matt Pocock 安装说明](https://github.com/mattpocock/skills#installation-30-second-setup) 、[Codex Skill 发现规则](https://learn.chatgpt.com/docs/build-skills) 。
 
+> Vercel CLI 如何管理第三方 Skill
+执行 npx skills add ... 并选择 Symlink 后，Vercel CLI 会先把上游 Skill 的内容写入本机的 canonical 目录，再为各个 Agent 创建入口软链。软链指向本机的 canonical 副本，不直接指向 GitHub。
+全局安装时：
+```
+~/.agents/skills/<skill-name>/       # 实际内容
+├── SKILL.md
+└── ...
+~/.claude/skills/<skill-name>         # 软链到 ~/.agents/skills/<skill-name>
+```
+> 项目级安装时：
+```
+<project>/.agents/skills/<skill-name>/       # 实际内容
+<project>/.claude/skills/<skill-name>         # 软链到 .agents/skills/<skill-name>
+```
+> Codex 等直接使用 .agents/skills 的 Agent 会读取 canonical 目录本身，因此不一定有额外的 Agent 软链。
+安装器会记录第三方来源和安装信息。全局记录默认位于 ~/.agents/.skill-lock.json，项目级记录位于项目根目录的 skills-lock.json。执行 npx skills update -g 时，安装器根据记录重新获取上游内容，更新 canonical 目录，并按需检查或重建 Agent 入口；软链本身仍然指向同一个 canonical 路径。
+--copy 会改成给每个 Agent 写独立副本，不再共享 canonical 内容。只使用原版时选择 Symlink；需要修改第三方内容时转入自己的 fork/，不要直接改 Vercel 管理的副本。
+
 ## 清理旧安装
 
 旧套件从本仓库移除后，曾经指向它的项目软链不会自动变为全局安装。重新安装前，检查这些旧入口以及同名的普通目录、插件安装；只处理确认属于旧套件的内容，再验证各 Agent 读取同一份文件。
@@ -90,21 +109,21 @@ Matt 的工程流程还要求每个项目运行一次 `setup-matt-pocock-skills`
 
 在查阅页左下角点击“全局 Agent 配置”，即可回到本节。全局规则用于跨项目长期生效的偏好和工作约定，唯一源文件为 [profiles/AGENTS.md](profiles/AGENTS.md) 。
 
-| 用途 | 路径 |
-| --- | --- |
-| 统一维护的源文件 | `/Users/debugger/bugcave/github/skills/profiles/AGENTS.md` |
-| Codex 电脑级入口 | `$HOME/.codex/AGENTS.md` |
-| Claude Code 电脑级入口 | `$HOME/.claude/CLAUDE.md` |
+| 用途                   | 路径                                                       |
+| ---------------------- | ---------------------------------------------------------- |
+| 统一维护的源文件       | `profiles/AGENTS.md` |
+| Codex 电脑级入口       | `$HOME/.codex/AGENTS.md`                                   |
+| Claude Code 电脑级入口 | `$HOME/.claude/CLAUDE.md`                                  |
 
 两个入口都软链接到同一个源文件，Codex 与 Claude Code 共用一份规则。这里配置的是规则文件，与 Skill 的安装目录分别管理。
 
 ### 首次配置
 
-在终端执行下面的命令，可从任意目录运行。换电脑或移动仓库后，先调整 `agent_source`。也可以展开本页顶部“全局 Agent 规则的软链命令”，复制随仓库路径生成的命令。
+在仓库根目录执行下面的命令。也可以通过 `file://` 打开查阅页，展开顶部“全局 Agent 规则的软链命令”，复制按当前目录生成的绝对路径命令。
 
 ```sh
 (
-  agent_source='/Users/debugger/bugcave/github/skills/profiles/AGENTS.md'
+  agent_source="$(pwd -P)/profiles/AGENTS.md"
   codex_target="$HOME/.codex/AGENTS.md"
   claude_target="$HOME/.claude/CLAUDE.md"
 

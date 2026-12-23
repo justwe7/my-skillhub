@@ -38,6 +38,7 @@ test("indexes Markdown once, ignores hidden files, external symlinks and third-p
   const sandbox = {};
   vm.runInNewContext(source, sandbox);
   const registry = sandbox.SKILL_REGISTRY;
+  assert.equal(registry.repository, ".");
   assert.equal(registry.skills.length, 1);
   assert.equal(registry.skills[0].documents.length, 2);
   assert.equal(registry.skills[0].documents[0].path, "mine/example/SKILL.md");

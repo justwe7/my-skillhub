@@ -130,7 +130,7 @@ async function writeAtomic(content) {
 async function main() {
   const skills = await scanSkills();
   const guides = [{ path: "README.md", markdown: await readFile(path.join(repository, "README.md"), "utf8") }];
-  const registry = { repository, skills, guides };
+  const registry = { repository: ".", skills, guides };
   const serialized = JSON.stringify(registry, null, 2)
     .replace(/\u2028/g, "\\u2028")
     .replace(/\u2029/g, "\\u2029");

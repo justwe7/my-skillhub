@@ -18,6 +18,7 @@ function withoutFrontmatter(markdown) {
 }
 
 function sourcePath(documentPath) {
+  if (pageRoot.protocol === "file:") return decodeURIComponent(pageRoot.pathname) + documentPath;
   return `${state.registry.repository}/${documentPath}`;
 }
 

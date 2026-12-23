@@ -1,0 +1,4 @@
+interface:
+  display_name: "源码阅读与对照"
+  short_description: "追踪本地源码执行链路，基于代码证据讲解实现并对照多个项目差异"
+  default_prompt: "使用 $source-compare 阅读这些本地源码，追踪我关心的能力并解释实现差异。"
