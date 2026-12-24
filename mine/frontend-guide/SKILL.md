@@ -1,6 +1,6 @@
 ---
 name: frontend-guide
-description: Vue、React 与 Node.js（含 NestJS）的代码规范。用于新项目初始化、现有项目维护与代码审查，统一目录职责、组件写法、命名、CSS 顺序和 API 边界；按本次改动渐进补齐，不自动重构旧项目。
+description: Vue、React 与 Node.js（含 NestJS）的代码规范。用于新项目初始化、现有项目维护与代码审查，涵盖目录职责、组件写法、命名、CSS 顺序和 API 边界，也用于前端复杂布局、信息层级与交互设计评审。按本次改动渐进补齐，不自动重构旧项目。
 metadata:
   version: "2026.09.06"
   baseline: "Vue / React / Node.js (NestJS); repository versions are authoritative"
@@ -48,8 +48,8 @@ metadata:
 | 新增或调整文件名、变量、函数、props/事件、类型、常量 | [命名](references/naming.md) |
 | 新增函数/方法/组件，或修改其逻辑、类型、import、异常与注释 | [类型与代码书写](references/typescript-and-code-style.md) |
 | 前端请求、数据映射、缓存、store 或异步状态 | [状态与数据](references/state-and-data.md) |
-| 页面视觉与布局、产品介绍文案、新增或调整 CSS 规则、token、样式作用域或动效 | [视觉层级、产品介绍与 CSS 排序](references/styling.md)，只读相关章节 |
-| 新增或改变表单、列表、弹窗等用户交互 | [体验与可访问性](references/ux-checklist.md)，只检查本次涉及项 |
+| 页面视觉与布局、信息层级、产品介绍文案、CSS 规则、token、样式作用域或动效 | [样式与布局](references/styling.md)，只读相关章节 |
+| 展示组件选型、操作层级、复杂布局在数据变化时的表现，或表单、列表、弹窗等交互的设计与审查 | [体验与可访问性](references/ux-checklist.md)，只检查本次涉及项 |
 | 需要确定测试边界、补回归验证或验证重构 | [测试与验证](references/testing.md) |
 
 新项目按默认建立一致写法；旧项目沿用有效的命名和工具配置。新增声明按规范归位，改一个已有属性值不触发整块 CSS 排序，改一个函数不触发整个组件重排。
